@@ -204,7 +204,11 @@ function demoLogin() {
         </form>
       </template>
 
-      <p class="mt-6 text-center text-xs text-stone-500">
+      <p v-if="hasBackend" class="mt-6 text-center text-sm text-stone-600 dark:text-stone-300">
+        New to Kiraya?
+        <NuxtLink :to="{ path: '/signup', query: route.query }" class="font-semibold text-orange-600 hover:underline">Create an account</NuxtLink>
+      </p>
+      <p class="mt-3 text-center text-xs text-stone-500">
         By continuing you agree to our <NuxtLink to="/terms" class="underline">terms</NuxtLink> and
         <NuxtLink to="/privacy" class="underline">privacy policy</NuxtLink>.
       </p>

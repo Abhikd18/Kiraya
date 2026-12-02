@@ -1,5 +1,6 @@
 <script setup lang="ts">
 const { user, isAdmin } = useAuth()
+const hasBackend = useHasBackend()
 const route = useRoute()
 
 const links = computed(() => [
@@ -40,9 +41,14 @@ const links = computed(() => [
             <span class="truncate">{{ user.name.split(' ')[0] }}</span>
           </UButton>
         </template>
-        <UButton v-else to="/login" color="neutral" variant="outline" class="hidden whitespace-nowrap md:inline-flex">
-          Log in
-        </UButton>
+        <template v-else>
+          <UButton to="/login" color="neutral" variant="ghost" class="hidden whitespace-nowrap md:inline-flex">
+            Log in
+          </UButton>
+          <UButton v-if="hasBackend" to="/signup" color="neutral" variant="outline" class="hidden whitespace-nowrap md:inline-flex">
+            Sign up
+          </UButton>
+        </template>
       </div>
     </div>
   </header>

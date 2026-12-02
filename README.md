@@ -61,6 +61,20 @@ Resend only sends to other people from a **domain you own** (e.g. `kiraya.in`). 
    - Host: `smtp.resend.com` · Port: `465` · Username: `resend` · Password: the API key
 5. **Authentication → Rate Limits:** raise **Rate limit for sending emails** (e.g. 30 per hour).
 6. **Authentication → Emails → Templates → Magic Link:** add the 6-digit code to the body, for example `<p>Your Kiraya login code: <strong>{{ .Token }}</strong></p>`. The login page already has a code box.
+7. **Templates → Confirm signup:** add the code too, for example `<p>Your Kiraya code: <strong>{{ .Token }}</strong></p>`. The Sign up page asks for it.
+
+### Sign up (`/signup`)
+
+People can create an account in two ways:
+
+- **Sign up with Google**: one tap, no email needed (Google must be switched on).
+- **Email + password**: name, email, password (8+ characters, letters and numbers), "I am a…" (Tenant / Student / Owner / Broker) and an optional mobile number. Supabase sends a confirmation email; the person enters the 6-digit code on the page or taps the link. Name, role and mobile go into their profile automatically.
+
+Supabase settings: **Authentication → Sign In / Providers → Email**: keep **Confirm email** on and set **Minimum password length** to 8. The 6-digit code only appears in the email after step 7 above (which needs custom SMTP); until then people tap the link.
+
+Signing in with an email link still works too and creates an account if the email is new.
+
+**SMS / mobile OTP is not included** because it isn't free: every SMS provider (MSG91, Twilio, etc.) charges per message, and business SMS in India also needs DLT registration. Supabase supports it later under **Authentication → Sign In / Providers → Phone**.
 
 ### Password login
 

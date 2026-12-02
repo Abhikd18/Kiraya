@@ -51,7 +51,8 @@ export default defineNuxtConfig({
     '/login': { ssr: false },
     '/saved': { ssr: false },
     '/admin': { ssr: false },
-    '/profile': { ssr: false }
+    '/profile': { ssr: false },
+    '/signup': { ssr: false }
   },
 
   vite: {

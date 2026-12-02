@@ -12,14 +12,24 @@ create table if not exists public.profiles (
   created_at timestamptz not null default now()
 );
 
+-- Name, role and mobile typed on the Sign up page arrive in raw_user_meta_data.
+-- Anything invalid is dropped (never block a sign-up because of a profile detail).
 create or replace function public.handle_new_user()
 returns trigger language plpgsql security definer set search_path = public as $$
+declare
+  m jsonb := coalesce(new.raw_user_meta_data, '{}'::jsonb);
+  v_role text := m ->> 'role';
+  v_phone text := m ->> 'phone';
 begin
-  insert into public.profiles (id, email, name)
+  if v_role is null or v_role not in ('tenant', 'student', 'owner', 'broker') then v_role := null; end if;
+  if v_phone is null or v_phone !~ '^[0-9+ ]{10,15}$' then v_phone := null; end if;
+  insert into public.profiles (id, email, name, role, phone)
   values (
     new.id,
     new.email,
-    coalesce(new.raw_user_meta_data ->> 'full_name', new.raw_user_meta_data ->> 'name', split_part(new.email, '@', 1))
+    left(coalesce(m ->> 'full_name', m ->> 'name', split_part(new.email, '@', 1)), 80),
+    v_role,
+    v_phone
   )
   on conflict (id) do nothing;
   return new;
