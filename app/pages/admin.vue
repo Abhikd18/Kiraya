@@ -237,7 +237,7 @@ const tabs = computed(() => [
       <p class="text-sm text-stone-500">Your account ({{ user.email }}) doesn't have admin access.</p>
     </div>
 
-    <div v-else class="lg:grid lg:grid-cols-[220px_1fr] lg:gap-8">
+    <div v-else class="lg:grid lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-8">
       <!-- Sidebar (desktop) / tabs (phone) -->
       <aside class="mb-6 lg:mb-0">
         <div class="mb-4 hidden lg:block">
@@ -371,7 +371,7 @@ const tabs = computed(() => [
               <ul v-if="newestUsers.length" class="divide-y divide-stone-100 dark:divide-stone-800">
                 <li v-for="u in newestUsers" :key="u.id" class="flex items-center justify-between gap-3 py-2.5">
                   <button type="button" class="min-w-0 text-left" @click="showUser(u.id)">
-                    <p class="flex items-center gap-1.5 truncate text-sm font-semibold hover:text-orange-600">
+                    <p class="flex flex-wrap items-center gap-1.5 text-sm font-semibold hover:text-orange-600">
                       {{ u.name || '(no name)' }}
                       <UBadge v-if="u.role" size="sm" color="neutral" variant="outline" :label="roleLabel(u.role)" />
                       <UBadge v-if="u.blocked" size="sm" color="error" variant="soft" label="Blocked" />

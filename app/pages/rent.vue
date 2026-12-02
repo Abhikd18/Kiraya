@@ -100,7 +100,7 @@ const sortItems = [
       </div>
     </div>
 
-    <div class="grid gap-6 lg:grid-cols-[280px_1fr]">
+    <div class="grid grid-cols-1 gap-6 lg:grid-cols-[280px_minmax(0,1fr)]">
       <!-- Filters -->
       <aside :class="showFilters ? 'block' : 'hidden lg:block'">
         <FilterPanel :filters="filters" @reset="reset" />

@@ -27,7 +27,7 @@ function submit() {
 </script>
 
 <template>
-  <form class="grid gap-2 rounded-2xl bg-white p-2 shadow-lg ring-1 ring-stone-200 sm:grid-cols-[1fr_160px_170px_auto] dark:bg-stone-900 dark:ring-stone-800" @submit.prevent="submit">
+  <form class="grid gap-2 rounded-2xl bg-white p-2 shadow-lg ring-1 ring-stone-200 sm:grid-cols-[minmax(0,1fr)_160px_170px_auto] dark:bg-stone-900 dark:ring-stone-800" @submit.prevent="submit">
     <UInput
       v-model="q"
       icon="i-lucide-search"

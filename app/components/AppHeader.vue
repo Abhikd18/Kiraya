@@ -20,26 +20,27 @@ const links = computed(() => [
           v-for="l in links"
           :key="l.to"
           :to="l.to"
-          class="rounded-lg px-3 py-2 text-sm font-medium transition hover:bg-stone-100 dark:hover:bg-stone-800"
+          class="whitespace-nowrap rounded-lg px-2.5 py-2 text-sm font-medium transition hover:bg-stone-100 lg:px-3 dark:hover:bg-stone-800"
           :class="route.path.startsWith(l.to) ? 'text-orange-600' : 'text-stone-600 dark:text-stone-300'"
         >
           {{ l.label }}
         </NuxtLink>
       </nav>
 
-      <div class="flex items-center gap-2">
-        <UButton to="/post" icon="i-lucide-plus" class="hidden sm:inline-flex">
+      <!-- Full "Post property · Free" only on wide screens; a short "Post" below that so nothing wraps on tablets -->
+      <div class="flex shrink-0 items-center gap-2">
+        <UButton to="/post" icon="i-lucide-plus" class="hidden whitespace-nowrap lg:inline-flex">
           Post property · Free
         </UButton>
-        <UButton to="/post" icon="i-lucide-plus" class="sm:hidden" size="sm">
+        <UButton to="/post" icon="i-lucide-plus" class="whitespace-nowrap lg:hidden" size="sm">
           Post
         </UButton>
         <template v-if="user">
-          <UButton to="/profile" color="neutral" variant="ghost" icon="i-lucide-circle-user-round" class="hidden md:inline-flex" aria-label="My profile">
-            {{ user.name.split(' ')[0] }}
+          <UButton to="/profile" color="neutral" variant="ghost" icon="i-lucide-circle-user-round" class="hidden max-w-36 md:inline-flex" aria-label="My profile">
+            <span class="truncate">{{ user.name.split(' ')[0] }}</span>
           </UButton>
         </template>
-        <UButton v-else to="/login" color="neutral" variant="outline" class="hidden md:inline-flex">
+        <UButton v-else to="/login" color="neutral" variant="outline" class="hidden whitespace-nowrap md:inline-flex">
           Log in
         </UButton>
       </div>

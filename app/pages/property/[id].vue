@@ -127,7 +127,8 @@ async function share() {
       <UButton to="/rent">Find similar homes</UButton>
     </div>
 
-    <div v-else class="grid gap-8 lg:grid-cols-[1fr_360px]">
+    <!-- minmax(0,1fr): the column stays screen-width, so the photo-thumbnail strip scrolls instead of widening the page -->
+    <div v-else class="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_360px]">
       <div class="space-y-6">
         <!-- Gallery -->
         <div>
