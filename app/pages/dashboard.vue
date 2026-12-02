@@ -80,9 +80,9 @@ const stats = computed(() => ({
 
     <template v-else>
       <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
-        <div>
+        <div class="min-w-0">
           <h1 class="text-2xl font-bold">Hi {{ user.name.split(' ')[0] }}</h1>
-          <p class="text-stone-500">{{ user.email || 'Manage your properties here' }}</p>
+          <p class="break-all text-stone-500">{{ user.email || 'Manage your properties here' }}</p>
         </div>
         <div class="flex flex-wrap gap-2">
           <UButton to="/profile" color="neutral" variant="outline" icon="i-lucide-circle-user-round">My profile</UButton>

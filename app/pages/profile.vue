@@ -122,7 +122,8 @@ async function logout() {
             <UInput v-model="form.phone" type="tel" placeholder="10-digit mobile" :maxlength="13" autocomplete="tel" class="w-full" />
           </UFormField>
           <UFormField label="Login email" hint="Can't be changed here" class="sm:col-span-2">
-            <UInput :model-value="user.email || '—'" disabled class="w-full" />
+            <!-- Plain text (not a disabled box) so a long email wraps instead of being cut off -->
+            <p class="break-all rounded-md bg-stone-100 px-3 py-2 text-sm text-stone-600 dark:bg-stone-800 dark:text-stone-300">{{ user.email || '—' }}</p>
           </UFormField>
         </div>
         <p class="-mt-2 text-xs text-stone-500">

@@ -343,7 +343,8 @@ const tabs = computed(() => [
             <p v-else class="flex items-center gap-2 text-sm text-emerald-600"><UIcon name="i-lucide-circle-check" class="size-4" /> All clear. Nothing needs your attention.</p>
           </section>
 
-          <div class="grid gap-6 xl:grid-cols-2">
+          <!-- grid-cols-1 + min-w-0: boxes stay as wide as the screen; long titles/emails get "…" instead of widening the page -->
+          <div class="grid grid-cols-1 gap-6 *:min-w-0 xl:grid-cols-2">
             <!-- Latest listings -->
             <section class="rounded-2xl border border-stone-200 bg-white p-5 dark:border-stone-800 dark:bg-stone-900">
               <div class="mb-3 flex items-center justify-between">

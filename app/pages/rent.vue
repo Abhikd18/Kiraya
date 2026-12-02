@@ -87,12 +87,13 @@ const sortItems = [
           {{ status === 'pending' ? 'Searching…' : `${results.length} ${results.length === 1 ? 'home' : 'homes'} found` }}
         </p>
       </div>
-      <div class="flex items-center gap-2">
-        <UButton class="lg:hidden" color="neutral" variant="outline" icon="i-lucide-sliders-horizontal" @click="showFilters = !showFilters">
+      <!-- On phones this row takes the full width and the sort box shrinks to fit -->
+      <div class="flex w-full items-center gap-2 sm:w-auto">
+        <UButton class="shrink-0 lg:hidden" color="neutral" variant="outline" icon="i-lucide-sliders-horizontal" @click="showFilters = !showFilters">
           Filters
         </UButton>
-        <USelect v-model="filters.sort" :items="sortItems" class="w-44" />
-        <div class="flex rounded-lg bg-stone-100 p-1 dark:bg-stone-800">
+        <USelect v-model="filters.sort" :items="sortItems" class="min-w-0 flex-1 sm:w-44 sm:flex-none" />
+        <div class="flex shrink-0 rounded-lg bg-stone-100 p-1 dark:bg-stone-800">
           <UButton size="sm" :variant="view === 'list' ? 'solid' : 'ghost'" :color="view === 'list' ? 'primary' : 'neutral'" icon="i-lucide-layout-grid" aria-label="List view" @click="view = 'list'" />
           <UButton size="sm" :variant="view === 'map' ? 'solid' : 'ghost'" :color="view === 'map' ? 'primary' : 'neutral'" icon="i-lucide-map" aria-label="Map view" @click="view = 'map'" />
         </div>
