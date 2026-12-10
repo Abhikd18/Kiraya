@@ -3,13 +3,10 @@ useSeoMeta({ title: 'Terms of use | Kiraya' })
 </script>
 
 <template>
-  <LegalPage title="Terms of use" updated="15 November 2026">
+  <LegalPage title="Terms of use" updated="10 December 2026">
     <p>
       Kiraya is a listing platform that connects people who want to rent out a property with people looking for one.
       Kiraya is not a party to any rental agreement, does not own or manage any listed property and does not collect rent or deposits.
-    </p>
-    <p class="rounded-lg bg-amber-50 p-3 text-sm text-amber-900 dark:bg-amber-950 dark:text-amber-200">
-      This is a starter template. Have a lawyer review these terms before you launch publicly.
     </p>
     <h2>Posting a property</h2>
     <ul>
@@ -37,6 +34,10 @@ useSeoMeta({ title: 'Terms of use | Kiraya' })
       or the conduct of any owner or tenant. Any agreement you make is between you and the other party.
     </p>
     <h2>Contact</h2>
-    <p>Questions or complaints: write to the Kiraya team through the contact email on this website.</p>
+    <p>
+      Questions, complaints or a listing to report: email us at
+      <a href="mailto:abhi.kd18@gmail.com" class="font-medium text-orange-600 underline">abhi.kd18@gmail.com</a>.
+      You can also use "Report this listing" on any property page.
+    </p>
   </LegalPage>
 </template>

@@ -2,6 +2,29 @@
 const { init } = useAuth()
 const { loadSaved } = useListings()
 
+// ---- SEO defaults for every page (pages can override, e.g. a listing uses its own photo) ----
+const route = useRoute()
+const siteUrl = String(useRuntimeConfig().public.siteUrl || '').replace(/\/$/, '')
+// The one official address of each page. On /rent only the city/type filters make a different page.
+const canonical = computed(() => {
+  if (route.path !== '/rent') return siteUrl + route.path
+  const q = new URLSearchParams()
+  for (const k of ['city', 'type']) if (typeof route.query[k] === 'string' && route.query[k]) q.set(k, route.query[k] as string)
+  const s = q.toString()
+  return siteUrl + '/rent' + (s ? `?${s}` : '')
+})
+useHead({ link: [{ rel: 'canonical', href: canonical }] })
+useSeoMeta({
+  ogSiteName: 'Kiraya',
+  ogType: 'website',
+  ogUrl: canonical,
+  ogImage: `${siteUrl}/og-image.png`,
+  ogImageWidth: 1200,
+  ogImageHeight: 630,
+  ogImageAlt: 'Kiraya – flats, PGs and rooms for rent in Chandigarh Tricity',
+  twitterCard: 'summary_large_image'
+})
+
 // A failed email sign-in link comes back as #error=…&error_description=… (e.g. link expired or already used).
 // Read it before any page redirects (which would drop the #…), then send the user to the login page.
 const authError = useState<string>('kiraya-auth-error', () => '')

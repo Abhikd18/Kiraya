@@ -26,9 +26,20 @@ const reportReasons = ['Already rented', 'Fake or wrong photos', 'Broker posing 
 
 const saved = computed(() => savedIds.value.includes(id))
 
+const seoTitle = () => listing.value ? `${listingHeadline(listing.value)} for rent in ${listing.value.locality}, ${listing.value.city} – ${formatRent(listing.value.rent)}` : 'Property for rent'
+const seoDescription = () => {
+  const l = listing.value
+  if (!l) return 'Property for rent on Kiraya'
+  // Listings without a description still get a useful summary in Google and in shares
+  return l.description.trim().slice(0, 155)
+    || `${listingHeadline(l)} in ${l.locality}, ${l.city} for ${formatRent(l.rent)}/month. ${furnishingLabel(l.furnishing)}. Contact the ${l.postedBy === 'broker' ? 'broker' : 'owner'} directly on Kiraya.`
+}
 useSeoMeta({
-  title: () => listing.value ? `${listingHeadline(listing.value)} for rent in ${listing.value.locality}, ${listing.value.city} – ${formatRent(listing.value.rent)} | Kiraya` : 'Property | Kiraya',
-  description: () => listing.value?.description.slice(0, 155) || 'Property for rent on Kiraya',
+  title: () => `${seoTitle()} | Kiraya`,
+  description: seoDescription,
+  // Shares on WhatsApp/Facebook show the listing's own title, text and first photo
+  ogTitle: seoTitle,
+  ogDescription: seoDescription,
   ogImage: () => listing.value?.photos[0]?.startsWith('http') ? listing.value.photos[0] : undefined
 })
 

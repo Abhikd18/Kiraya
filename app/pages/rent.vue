@@ -68,7 +68,9 @@ const heading = computed(() => {
 
 useSeoMeta({
   title: () => `${heading.value} | Kiraya`,
-  description: () => `Broker-free ${heading.value.toLowerCase()}. Verified owners, fresh listings, no spam.`
+  description: () => `Broker-free ${heading.value.toLowerCase()}. Verified owners, fresh listings, no spam.`,
+  ogTitle: () => heading.value,
+  ogDescription: () => `Broker-free ${heading.value.toLowerCase()}. Verified owners, fresh listings, no spam.`
 })
 
 const sortItems = [

@@ -108,7 +108,16 @@ The project `kiraya` on the `abhikd18` Hobby account is connected to the GitHub 
 
 The three `NUXT_PUBLIC_…` values are set in **Vercel → kiraya → Settings → Environment Variables** (`NUXT_PUBLIC_SITE_URL` = `https://kiraya.live` for Production). If you change one there, redeploy (**Deployments → ⋯ → Redeploy**) for it to take effect.
 
+The old address `kiraya-one.vercel.app` redirects to `kiraya.live` (Vercel → Settings → Domains → kiraya-one.vercel.app → Edit).
+
 **Important:** Vercel's free Hobby plan is for personal, non-commercial use. It's fine while you build and test. Move to Vercel Pro (or another host) before you start charging for anything.
+
+### Google search and sharing
+
+- **Sitemap:** https://kiraya.live/sitemap.xml lists the main pages, a search page per city and every live listing (refreshed hourly, `server/routes/sitemap.xml.ts`). Submit it once in **Google Search Console** (https://search.google.com/search-console → add `kiraya.live` → verify with a TXT record at Hostinger → Sitemaps).
+- **robots.txt** (`public/robots.txt`) keeps private pages (admin, dashboard, profile, login, sign up, saved) out of Google.
+- Every page has a canonical link to its `kiraya.live` address. Shares on WhatsApp/Facebook/X show `public/og-image.png`; a listing shows its own title and first photo.
+- Security headers (no sniffing, no framing by other sites, limited browser permissions) are set in `routeRules` in `nuxt.config.ts`.
 
 ## 5. Mobile app
 

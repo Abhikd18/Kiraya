@@ -1,5 +1,11 @@
 User-agent: *
 Allow: /
+Disallow: /admin
 Disallow: /dashboard
 Disallow: /post
 Disallow: /login
+Disallow: /signup
+Disallow: /profile
+Disallow: /saved
+
+Sitemap: https://kiraya.live/sitemap.xml

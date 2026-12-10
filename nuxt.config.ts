@@ -41,7 +41,19 @@ export default defineNuxtConfig({
   },
 
   routeRules: {
+    // Standard protective headers on every page and file
+    '/**': {
+      headers: {
+        'X-Content-Type-Options': 'nosniff',
+        'X-Frame-Options': 'SAMEORIGIN',
+        'Referrer-Policy': 'strict-origin-when-cross-origin',
+        // Location only for Kiraya itself ("I'm at the property" when posting); no camera/mic/payment access
+        'Permissions-Policy': 'camera=(), microphone=(), geolocation=(self), payment=()'
+      }
+    },
     '/': { isr: 300 },
+    // Rebuilt at most once an hour
+    '/sitemap.xml': { isr: 3600 },
     // Cached until the next deploy. (Prerendering these left out their _payload.json on Vercel → 404s in the console.)
     '/terms': { isr: true },
     '/privacy': { isr: true },
