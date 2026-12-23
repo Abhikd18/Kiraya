@@ -203,6 +203,8 @@ export function useListings() {
 
   async function getById(id: string, { countView = true } = {}): Promise<Listing | null> {
     if (!supabase) return allDemoListings().find(l => l.id === id) ?? null
+    // Not a listing ID at all (mistyped link): don't ask the database, which would reject it
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) return null
     const { data, error } = await supabase.from('listings').select(COLUMNS).eq('id', id).maybeSingle()
     if (error) throw error
     if (data && countView) supabase.rpc('increment_listing_views', { listing_id: id }).then(() => {}, () => {})
