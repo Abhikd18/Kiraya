@@ -12,7 +12,7 @@ const links = computed(() => [
 </script>
 
 <template>
-  <header class="sticky top-0 z-30 border-b border-stone-200 bg-white/90 backdrop-blur dark:border-stone-800 dark:bg-stone-950/90">
+  <header class="sticky top-0 z-30 border-b border-stone-200/80 bg-white/90 backdrop-blur dark:border-stone-800 dark:bg-stone-950/90">
     <div class="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4">
       <KirayaLogo />
 
@@ -28,12 +28,12 @@ const links = computed(() => [
         </NuxtLink>
       </nav>
 
-      <!-- Full "Post property · Free" only on wide screens; a short "Post" below that so nothing wraps on tablets -->
+      <!-- Full "Post property free" only on wide screens; a short "Post" below that so nothing wraps on tablets -->
       <div class="flex shrink-0 items-center gap-2">
-        <UButton to="/post" icon="i-lucide-plus" class="hidden whitespace-nowrap lg:inline-flex">
-          Post property · Free
+        <UButton to="/post" color="neutral" icon="i-lucide-plus" class="hidden whitespace-nowrap lg:inline-flex">
+          Post property free
         </UButton>
-        <UButton to="/post" icon="i-lucide-plus" class="whitespace-nowrap lg:hidden" size="sm">
+        <UButton to="/post" color="neutral" icon="i-lucide-plus" class="whitespace-nowrap lg:hidden" size="sm">
           Post
         </UButton>
         <template v-if="user">

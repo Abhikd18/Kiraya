@@ -41,10 +41,12 @@ const { data: latest, status, refresh } = await useAsyncData<Listing[]>('home-la
 // Demo mode: also show listings posted in this browser (localStorage isn't available on the server)
 if (isDemo) onNuxtReady(() => refresh())
 
-const steps = [
-  { icon: 'i-lucide-search', title: 'Search by sector', text: 'Filter by budget, BHK, PG or room, and who the owner wants as tenant.' },
-  { icon: 'i-lucide-message-circle', title: 'Talk to the owner', text: 'Call or WhatsApp the owner directly. No brokerage on owner listings.' },
-  { icon: 'i-lucide-key-round', title: 'Visit and move in', text: 'Every listing expires in 30 days, so what you see is still available.' }
+// What renters get on Kiraya (all of these are enforced by the app or the database)
+const promises = [
+  { icon: 'i-lucide-badge-check', title: 'Owner or broker, labelled', text: 'Every listing says who posted it, so you know before you call.' },
+  { icon: 'i-lucide-receipt-indian-rupee', title: 'Broker fee shown upfront', text: 'Brokers have to state their fee on the listing. No surprises at the visit.' },
+  { icon: 'i-lucide-calendar-clock', title: 'No stale ads', text: 'Listings leave search after 30 days unless the owner confirms they are still free.' },
+  { icon: 'i-lucide-bell-ring', title: 'Alerts for new homes', text: 'Pick a city, type and budget, and get an email when a matching home is posted.' }
 ]
 
 const cityCards = [
@@ -59,41 +61,47 @@ const cityCards = [
 
 <template>
   <div>
-    <!-- Hero -->
-    <section class="relative overflow-hidden bg-gradient-to-br from-primary-800 via-primary-700 to-primary-600">
-      <div class="absolute inset-0 opacity-10 [background-image:radial-gradient(white_1px,transparent_1px)] [background-size:20px_20px]" />
-      <div class="relative mx-auto max-w-5xl px-4 py-14 sm:py-20">
-        <p class="mb-3 inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-sm font-medium text-white">
-          <UIcon name="i-lucide-map-pin" class="size-4" /> Chandigarh · Mohali · Panchkula · Zirakpur · Kharar · New Chandigarh
-        </p>
-        <h1 class="max-w-3xl text-4xl font-extrabold leading-tight text-white sm:text-5xl">
-          Find your next home in Tricity, without a broker.
+    <!-- Hero: Chandigarh's sector grid behind a centred search -->
+    <section class="relative isolate overflow-hidden border-b border-primary-100 bg-primary-50 dark:border-stone-800 dark:bg-stone-950">
+      <SectorGrid class="hero-grid absolute inset-0 -z-10 size-full text-primary-700/[0.17] dark:text-primary-300/[0.13]" />
+      <div class="mx-auto max-w-4xl px-4 pb-12 pt-12 text-center sm:pb-16 sm:pt-20">
+        <h1 class="text-balance text-[2.4rem] font-extrabold leading-[1.04] text-stone-900 sm:text-6xl dark:text-white">
+          Find your next home in Tricity.
+          <span class="block text-primary">Fresh listings, no stale ads.</span>
         </h1>
-        <p class="mt-4 max-w-2xl text-lg text-primary-50">
-          Flats, PGs and rooms posted directly by owners. Fresh listings only, every one checked.
+        <p class="mx-auto mt-5 max-w-2xl text-base text-stone-600 sm:text-lg dark:text-stone-300">
+          Flats, PGs and rooms in Chandigarh, Mohali, Panchkula, Zirakpur, Kharar and New Chandigarh, posted by owners and clearly labelled brokers.
         </p>
-        <div class="mt-8">
+
+        <div class="mt-8 rounded-3xl bg-white p-2.5 text-left shadow-[0_28px_60px_-28px_rgb(15_118_110/0.45)] ring-1 ring-stone-200/80 sm:p-3 dark:bg-stone-900 dark:ring-stone-800">
           <SearchBar />
+          <div class="no-scrollbar mt-2.5 flex items-center gap-2 overflow-x-auto px-1 pb-0.5 sm:flex-wrap sm:overflow-visible">
+            <span class="shrink-0 text-sm text-stone-500">Popular</span>
+            <NuxtLink
+              v-for="p in POPULAR_SEARCHES"
+              :key="p.label"
+              :to="{ path: '/rent', query: p.query }"
+              class="shrink-0 rounded-full bg-stone-100 px-3 py-1.5 text-sm font-medium text-stone-700 transition hover:bg-primary-100 hover:text-primary-800 dark:bg-stone-800 dark:text-stone-200 dark:hover:bg-primary-950 dark:hover:text-primary-200"
+            >
+              {{ p.label }}
+            </NuxtLink>
+          </div>
         </div>
-        <div class="no-scrollbar mt-4 flex gap-2 overflow-x-auto pb-1">
-          <NuxtLink
-            v-for="p in POPULAR_SEARCHES"
-            :key="p.label"
-            :to="{ path: '/rent', query: p.query }"
-            class="shrink-0 rounded-full bg-white/15 px-3 py-1.5 text-sm text-white transition hover:bg-white/25"
-          >
-            {{ p.label }}
-          </NuxtLink>
-        </div>
+
+        <ul class="mt-6 flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm font-medium text-stone-700 dark:text-stone-300">
+          <li class="flex items-center gap-1.5"><UIcon name="i-lucide-badge-check" class="size-4 text-primary" /> Owner or broker label on every home</li>
+          <li class="flex items-center gap-1.5"><UIcon name="i-lucide-receipt-indian-rupee" class="size-4 text-primary" /> Broker fees shown upfront</li>
+          <li class="flex items-center gap-1.5"><UIcon name="i-lucide-house-plus" class="size-4 text-primary" /> Owners post free</li>
+        </ul>
       </div>
     </section>
 
     <!-- Latest listings -->
-    <section class="mx-auto max-w-7xl px-4 py-12">
-      <div class="mb-6 flex items-end justify-between gap-4">
+    <section class="mx-auto max-w-7xl px-4 py-14">
+      <div class="mb-7 flex items-end justify-between gap-4">
         <div>
-          <h2 class="text-2xl font-bold">Fresh listings</h2>
-          <p class="text-stone-500">Posted in the last few days</p>
+          <h2 class="text-3xl font-bold">Fresh listings</h2>
+          <p class="mt-1 text-stone-500">The newest homes posted in Tricity</p>
         </div>
         <UButton to="/rent" color="neutral" variant="outline" trailing-icon="i-lucide-arrow-right">
           See all
@@ -113,55 +121,63 @@ const cityCards = [
       </div>
     </section>
 
-    <!-- Cities -->
-    <section class="mx-auto max-w-7xl px-4 pb-12">
-      <h2 class="mb-6 text-2xl font-bold">Browse by city</h2>
-      <div class="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-6">
-        <NuxtLink
-          v-for="c in cityCards"
-          :key="c.name"
-          :to="{ path: '/rent', query: { city: c.name } }"
-          class="rounded-2xl border border-stone-200 bg-white p-4 transition hover:border-primary-400 hover:shadow-sm dark:border-stone-800 dark:bg-stone-900"
-        >
-          <UIcon name="i-lucide-building" class="mb-2 size-6 text-primary" />
-          <p class="font-semibold">{{ c.name }}</p>
-          <p class="text-xs text-stone-500">{{ c.note }}</p>
-        </NuxtLink>
-      </div>
-    </section>
-
-    <!-- How it works -->
-    <section class="bg-white py-12 dark:bg-stone-900">
+    <!-- What renters get -->
+    <section class="border-y border-stone-200 bg-white py-14 dark:border-stone-800 dark:bg-stone-900">
       <div class="mx-auto max-w-7xl px-4">
-        <h2 class="mb-8 text-center text-2xl font-bold">How Kiraya works</h2>
-        <div class="grid gap-6 md:grid-cols-3">
-          <div v-for="(s, i) in steps" :key="s.title" class="rounded-2xl bg-stone-50 p-6 dark:bg-stone-950">
-            <div class="mb-4 flex items-center gap-3">
-              <span class="grid size-10 place-items-center rounded-xl bg-primary-100 text-primary-700 dark:bg-primary-950 dark:text-primary-300">
-                <UIcon :name="s.icon" class="size-5" />
-              </span>
-              <span class="text-sm font-semibold text-stone-400">Step {{ i + 1 }}</span>
-            </div>
-            <h3 class="mb-1 font-semibold">{{ s.title }}</h3>
-            <p class="text-sm text-stone-500">{{ s.text }}</p>
+        <h2 class="max-w-xl text-3xl font-bold">Renting in Tricity, without the guesswork</h2>
+        <div class="mt-9 grid gap-x-8 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
+          <div v-for="p in promises" :key="p.title">
+            <UIcon :name="p.icon" class="size-7 text-primary" />
+            <h3 class="mt-3 font-semibold">{{ p.title }}</h3>
+            <p class="mt-1 text-sm leading-relaxed text-stone-500 dark:text-stone-400">{{ p.text }}</p>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Owner CTA -->
-    <section class="mx-auto max-w-7xl px-4 py-12">
-      <div class="flex flex-col items-start justify-between gap-6 rounded-3xl bg-stone-900 p-8 text-white md:flex-row md:items-center md:p-12">
-        <div>
-          <h2 class="text-2xl font-bold sm:text-3xl">Have a flat, PG or room to rent?</h2>
-          <p class="mt-2 max-w-xl text-stone-300">
-            Post it free in 5 minutes. Your phone number stays hidden from people who aren't logged in.
+    <!-- Cities -->
+    <section class="mx-auto max-w-7xl px-4 py-14">
+      <h2 class="text-3xl font-bold">Browse by city</h2>
+      <p class="mt-1 text-stone-500">Each city page has a short guide to its areas and usual rents.</p>
+      <div class="mt-7 grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-6">
+        <NuxtLink
+          v-for="c in cityCards"
+          :key="c.name"
+          :to="{ path: '/rent', query: { city: c.name } }"
+          class="group rounded-2xl border border-stone-200 bg-white p-4 transition hover:border-stone-900 dark:border-stone-800 dark:bg-stone-900 dark:hover:border-stone-300"
+        >
+          <p class="font-display text-lg font-bold tracking-tight">{{ c.name }}</p>
+          <p class="mt-0.5 text-xs leading-snug text-stone-500">{{ c.note }}</p>
+          <p class="mt-3 flex items-center gap-1 text-sm font-semibold text-primary">
+            See homes <UIcon name="i-lucide-arrow-right" class="size-4 transition group-hover:translate-x-0.5" />
           </p>
+        </NuxtLink>
+      </div>
+    </section>
+
+    <!-- Owner banner -->
+    <section class="mx-auto max-w-7xl px-4 pb-14">
+      <div class="relative isolate overflow-hidden rounded-3xl bg-stone-900 px-6 py-10 text-white sm:px-12 sm:py-14">
+        <SectorGrid class="absolute inset-0 -z-10 size-full text-white/[0.07]" />
+        <div class="flex flex-col items-start justify-between gap-6 md:flex-row md:items-center">
+          <div>
+            <h2 class="text-3xl font-bold sm:text-4xl">Have a flat, floor or PG to rent?</h2>
+            <p class="mt-3 max-w-xl text-stone-300">
+              Post it free in about 5 minutes. Only logged-in users can see your phone number, and your house number stays private.
+            </p>
+          </div>
+          <UButton to="/post" size="xl" icon="i-lucide-plus" class="shrink-0 font-semibold">
+            Post property free
+          </UButton>
         </div>
-        <UButton to="/post" size="xl" icon="i-lucide-plus">
-          Post property free
-        </UButton>
       </div>
     </section>
   </div>
 </template>
+
+<style scoped>
+/* The grid fades out behind the headline and search so they stay easy to read */
+.hero-grid {
+  mask-image: radial-gradient(ellipse 60% 70% at 50% 45%, transparent 35%, #000 85%);
+}
+</style>

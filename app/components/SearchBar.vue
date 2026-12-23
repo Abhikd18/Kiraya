@@ -27,18 +27,19 @@ function submit() {
 </script>
 
 <template>
-  <form class="grid gap-2 rounded-2xl bg-white p-2 shadow-lg ring-1 ring-stone-200 sm:grid-cols-[minmax(0,1fr)_160px_170px_auto] dark:bg-stone-900 dark:ring-stone-800" @submit.prevent="submit">
+  <!-- Sits inside the white search card on the home page -->
+  <form class="grid gap-2 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_160px_170px_auto]" @submit.prevent="submit">
     <UInput
       v-model="q"
       icon="i-lucide-search"
       size="xl"
-      variant="none"
+      variant="soft"
       placeholder="Sector, area, college or landmark…"
-      class="w-full"
+      class="w-full sm:col-span-2 lg:col-span-1"
     />
     <USelect v-model="cityModel" :items="cityItems" size="xl" variant="soft" class="w-full" />
     <USelect v-model="typeModel" :items="typeItems" size="xl" variant="soft" class="w-full" />
-    <UButton type="submit" size="xl" icon="i-lucide-search" class="justify-center">
+    <UButton type="submit" size="xl" icon="i-lucide-search" class="justify-center px-6 font-semibold sm:col-span-2 lg:col-span-1">
       Search
     </UButton>
   </form>

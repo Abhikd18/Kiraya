@@ -6,8 +6,14 @@ export default defineNuxtConfig({
 
   css: ['~/assets/css/main.css'],
 
+  // Fonts are downloaded from Google Fonts at build time and served from kiraya.live itself
+  // (no requests to Google from visitors' browsers). Latin-ext covers the ₹ sign.
   fonts: {
-    provider: 'local'
+    defaults: { subsets: ['latin', 'latin-ext'], styles: ['normal'] },
+    families: [
+      { name: 'Figtree', provider: 'google', weights: [400, 500, 600, 700, 800] },
+      { name: 'Bricolage Grotesque', provider: 'google', weights: [600, 700, 800] }
+    ]
   },
 
   app: {
