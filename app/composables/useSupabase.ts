@@ -21,7 +21,7 @@ export function useSupabase(): SupabaseClient | null {
   }
   if (!client) {
     // 'implicit' so the email sign-in link works in any browser or phone, not only the one that asked for it
-    // (the free Supabase email can't include a 6-digit code, so the link is the main way to log in)
+    // (the emails also carry a code, but many people just tap the link, often on another device)
     client = createClient(url, key, {
       auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true, flowType: 'implicit' }
     })

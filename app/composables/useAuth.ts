@@ -142,7 +142,7 @@ export function useAuth() {
   }
 
   /**
-   * Creates an account with email + password. Supabase emails a confirmation (a link, plus a 6-digit
+   * Creates an account with email + password. Supabase emails a confirmation (a link, plus a
    * code once the "Confirm signup" template includes {{ .Token }}). Name, role and mobile go into the
    * new profile automatically (see handle_new_user in supabase/schema.sql).
    * Returns 'confirm' when the email still has to be confirmed, 'done' when the user is logged in already.
@@ -174,7 +174,7 @@ export function useAuth() {
     return 'confirm' as const
   }
 
-  /** Confirms a new account with the 6-digit code from the sign-up email. */
+  /** Confirms a new account with the code from the sign-up email (6–10 digits, set in Supabase). */
   async function verifySignupCode(email: string, token: string) {
     if (!supabase) throw new Error('Sign up needs Supabase to be connected.')
     let { data, error } = await supabase.auth.verifyOtp({ email, token, type: 'email' })

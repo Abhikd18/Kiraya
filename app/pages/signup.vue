@@ -121,7 +121,7 @@ async function google() {
           <h1 class="text-2xl font-bold">Check your email</h1>
           <p class="mt-1 break-words text-sm text-stone-500">
             We sent an email to <strong class="break-all text-stone-700 dark:text-stone-200">{{ form.email }}</strong>.
-            Enter the 6-digit code from it, or tap the link in the email.
+            Enter the code from it, or tap the link in the email.
           </p>
         </div>
         <form class="space-y-3" @submit.prevent="confirmCode">
@@ -130,9 +130,9 @@ async function google() {
               v-model="code"
               inputmode="numeric"
               autocomplete="one-time-code"
-              placeholder="6-digit code"
+              placeholder="Code from the email"
               size="xl"
-              :maxlength="10"
+              :maxlength="12"
               class="w-full"
               :ui="{ base: 'text-center tracking-[0.4em] font-semibold placeholder:tracking-normal placeholder:font-normal' }"
             />

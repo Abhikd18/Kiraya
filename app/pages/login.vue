@@ -95,9 +95,15 @@ async function passwordLogin() {
 }
 
 async function verify() {
+  // Codes are 6–10 digits (set in Supabase); ignore spaces or dashes from copy-paste
+  const token = code.value.replace(/\D/g, '')
+  if (token.length < 6) {
+    toast.add({ title: 'Enter the code from the email', color: 'warning' })
+    return
+  }
   loading.value = true
   try {
-    await verifyEmailCode(email.value.trim(), code.value.trim())
+    await verifyEmailCode(email.value.trim(), token)
   } catch (e) {
     toast.add({ title: 'Wrong or expired code', description: (e as Error).message, color: 'error' })
   } finally {
@@ -140,7 +146,7 @@ function demoLogin() {
           <UFormField label="Email">
             <UInput v-model="email" type="email" placeholder="you@example.com" size="lg" class="w-full" autocomplete="email" />
           </UFormField>
-          <UButton type="submit" block size="lg" :loading="loading">Email me a login link</UButton>
+          <UButton type="submit" block size="lg" :loading="loading">Email me a login code</UButton>
           <UButton block variant="link" color="neutral" icon="i-lucide-lock" @click="mode = 'password'">Log in with email and password</UButton>
         </form>
 
@@ -173,16 +179,17 @@ function demoLogin() {
           <p class="text-center text-xs text-stone-500">
             No password yet, or forgot it? Use the email link or Google, then set a new one in <strong>My profile</strong>.
           </p>
-          <UButton block variant="link" color="neutral" icon="i-lucide-mail" @click="mode = 'link'">Email me a login link instead</UButton>
+          <UButton block variant="link" color="neutral" icon="i-lucide-mail" @click="mode = 'link'">Email me a login code instead</UButton>
         </form>
 
         <form v-else class="space-y-3" @submit.prevent="verify">
           <p class="rounded-lg bg-stone-50 p-3 text-sm text-stone-600 dark:bg-stone-950 dark:text-stone-300">
-            We emailed a sign-in link to <strong>{{ email }}</strong>. Open it on this device to log in.
-            If the email shows a code instead, enter it below.
+            We emailed a login code and link to <strong class="break-all">{{ email }}</strong>.
+            Enter the code below, or tap the link in the email.
+            Not there? Check your spam folder.
           </p>
           <UFormField :label="`Code sent to ${email}`">
-            <UInput v-model="code" inputmode="numeric" placeholder="6-digit code" size="lg" class="w-full" :maxlength="8" autocomplete="one-time-code" />
+            <UInput v-model="code" inputmode="numeric" placeholder="Code from the email" size="lg" class="w-full" :maxlength="12" autocomplete="one-time-code" />
           </UFormField>
           <UButton type="submit" block size="lg" :loading="loading">Verify and log in</UButton>
           <UButton block variant="link" color="neutral" @click="codeSent = false">Use a different email</UButton>
