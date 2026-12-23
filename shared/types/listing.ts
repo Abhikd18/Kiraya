@@ -36,6 +36,8 @@ export interface Listing {
   ownerName: string
   ownerPhone: string
   postedBy: 'owner' | 'broker'
+  /** What a broker charges the tenant, e.g. "1 month's rent" (required for brokers) */
+  brokerFee?: string
   type: PropertyType
   title: string
   description: string

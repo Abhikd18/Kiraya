@@ -4,12 +4,14 @@ import { DEMO_LISTINGS } from '~/data/demo-listings'
 const LOCAL_KEY = 'kiraya-local-listings'
 const SAVED_KEY = 'kiraya-saved'
 const REPORTS_KEY = 'kiraya-reports'
+const VIEWED_KEY = 'kiraya-viewed'
 const DAY = 86400000
 // Every column except the private "address" (see supabase/schema.sql), so select('*') is not used
 // The database silently skips edits a user isn't allowed to make (not their listing, or their account is blocked)
+const BROKER_FEE_REQUIRED = 'Brokers must state their fee. Add it on the Price step.'
 const NOT_ALLOWED_TO_EDIT = 'This listing could not be changed. You can only edit your own listings, and blocked accounts can\'t make changes. Contact Kiraya support if you think this is a mistake.'
 
-export const COLUMNS = 'id,owner_id,owner_name,posted_by,type,title,description,city,locality,landmark,lat,lng,bhk,bathrooms,area_sqft,floor,total_floors,furnishing,furnishing_items,amenities,tenant_preference,veg_only,pets_allowed,rent,deposit,maintenance,electricity,negotiable,available_from,photos,pg,house_rules,verified,status,views,created_at,expires_at'
+export const COLUMNS = 'id,owner_id,owner_name,posted_by,type,title,description,city,locality,landmark,lat,lng,bhk,bathrooms,area_sqft,floor,total_floors,furnishing,furnishing_items,amenities,tenant_preference,veg_only,pets_allowed,rent,deposit,maintenance,electricity,negotiable,available_from,photos,pg,house_rules,verified,status,views,created_at,expires_at,broker_fee'
 
 // ---------- mapping between the database (snake_case) and the app (camelCase) ----------
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -20,6 +22,7 @@ export function fromRow(r: any): Listing {
     ownerName: r.owner_name,
     ownerPhone: '',
     postedBy: r.posted_by,
+    brokerFee: r.broker_fee ?? undefined,
     type: r.type,
     title: r.title,
     description: r.description ?? '',
@@ -60,6 +63,7 @@ function toRow(l: NewListing) {
   return {
     owner_name: l.ownerName,
     posted_by: l.postedBy,
+    broker_fee: l.postedBy === 'broker' ? (l.brokerFee?.trim() || null) : null,
     type: l.type,
     title: l.title,
     description: l.description,
@@ -170,7 +174,7 @@ function blobToDataUrl(b: Blob): Promise<string> {
 // ---------- the composable ----------
 export function useListings() {
   const supabase = useSupabase()
-  const { user } = useAuth()
+  const { user, isAdmin } = useAuth()
   const isDemo = !supabase
 
   async function search(filters: ListingFilters): Promise<Listing[]> {
@@ -201,14 +205,36 @@ export function useListings() {
     return (data ?? []).map(fromRow)
   }
 
-  async function getById(id: string, { countView = true } = {}): Promise<Listing | null> {
+  async function getById(id: string): Promise<Listing | null> {
     if (!supabase) return allDemoListings().find(l => l.id === id) ?? null
     // Not a listing ID at all (mistyped link): don't ask the database, which would reject it
     if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) return null
     const { data, error } = await supabase.from('listings').select(COLUMNS).eq('id', id).maybeSingle()
     if (error) throw error
-    if (data && countView) supabase.rpc('increment_listing_views', { listing_id: id }).then(() => {}, () => {})
     return data ? fromRow(data) : null
+  }
+
+  /**
+   * Counts one view of a listing. Call it in the browser once the login is known (not on the server,
+   * where everyone looks logged out and search-engine bots would count too).
+   * Not counted: the owner, admins, and the same browser again within 24 hours.
+   * The database also ignores owner and admin visits (see increment_listing_views in schema.sql).
+   */
+  function countView(l: Listing) {
+    if (!supabase || import.meta.server || l.status !== 'live') return
+    if (user.value && (user.value.id === l.ownerId || isAdmin.value)) return
+    const seen = readLocal<Record<string, number>>(VIEWED_KEY, {})
+    const now = Date.now()
+    if (seen[l.id] && now - seen[l.id]! < DAY) return
+    // Keep the list small: forget visits older than a day
+    for (const [id, t] of Object.entries(seen)) if (now - t >= DAY) delete seen[id]
+    seen[l.id] = now
+    try {
+      writeLocal(VIEWED_KEY, seen)
+    } catch {
+      // storage full: still count the view
+    }
+    supabase.rpc('increment_listing_views', { listing_id: l.id }).then(() => {}, () => {})
   }
 
   /** Owner phone is only given to logged-in users. */
@@ -262,6 +288,7 @@ export function useListings() {
     const { data, error } = await supabase.from('listings').insert({ ...toRow({ ...input, photos }) }).select('id').single()
     // 42501 = blocked by a security rule; for a logged-in user that means an admin blocked the account
     if (error?.code === '42501') throw new Error('Your account is not allowed to post listings. Contact Kiraya support.')
+    if (error?.code === '23514' && /broker/i.test(error.message)) throw new Error(BROKER_FEE_REQUIRED)
     if (error) throw error
     const { error: contactError } = await supabase.from('listing_contacts').insert({ listing_id: data.id, phone: input.ownerPhone })
     if (contactError) throw contactError
@@ -291,6 +318,7 @@ export function useListings() {
     const row: Record<string, unknown> = toRow({ ...input, photos: [...keepPhotos, ...added] })
     if (!input.address) delete row.address
     const { data, error } = await supabase.from('listings').update(row).eq('id', id).select('id')
+    if (error?.code === '23514' && /broker/i.test(error.message)) throw new Error(BROKER_FEE_REQUIRED)
     if (error) throw error
     if (!data?.length) throw new Error(NOT_ALLOWED_TO_EDIT)
     const { error: contactError } = await supabase.from('listing_contacts').upsert({ listing_id: id, phone: input.ownerPhone })
@@ -327,20 +355,60 @@ export function useListings() {
     if (error) throw error
   }
 
-  // Saved (shortlisted) properties are kept in the browser in both modes for the MVP.
+  // Saved (shortlisted) homes. Logged in: kept on the account (saved_listings table), so they show on every
+  // device. Logged out or demo mode: kept in this browser, and moved to the account at the next login.
   const savedIds = useState<string[]>('kiraya-saved', () => [])
-  function loadSaved() {
-    savedIds.value = readLocal<string[]>(SAVED_KEY, [])
+  const syncAccount = () => Boolean(supabase && user.value && !user.value.demo)
+  // The table is missing until supabase/schema.sql is run again; until then saving stays in the browser
+  const missingTable = (e: { code?: string, message?: string } | null) =>
+    Boolean(e && (e.code === '42P01' || e.code === 'PGRST205' || /schema cache|does not exist/i.test(e.message || '')))
+
+  async function loadSaved() {
+    const local = readLocal<string[]>(SAVED_KEY, [])
+    if (!syncAccount()) {
+      savedIds.value = local
+      return
+    }
+    const { data, error } = await supabase!.from('saved_listings').select('listing_id').order('created_at', { ascending: false })
+    if (error) {
+      savedIds.value = local
+      return
+    }
+    const remote = (data ?? []).map(r => r.listing_id as string)
+    const toUpload = local.filter(id => !remote.includes(id) && /^[0-9a-f-]{36}$/i.test(id))
+    if (toUpload.length) {
+      const { error: upErr } = await supabase!.from('saved_listings')
+        .upsert(toUpload.map(listing_id => ({ listing_id })), { onConflict: 'user_id,listing_id', ignoreDuplicates: true })
+      // A home that was deleted meanwhile can't be saved; keep the rest
+      if (upErr && !missingTable(upErr)) {
+        for (const listing_id of toUpload) await supabase!.from('saved_listings').insert({ listing_id }).then(() => {}, () => {})
+      }
+    }
+    savedIds.value = [...new Set([...remote, ...toUpload])]
+    // Now on the account; don't leave a copy on a shared device
+    writeLocal(SAVED_KEY, [])
   }
-  function toggleSave(id: string) {
-    const set = new Set(readLocal<string[]>(SAVED_KEY, []))
-    if (set.has(id)) set.delete(id)
-    else set.add(id)
-    savedIds.value = [...set]
+
+  async function toggleSave(id: string) {
+    const wasSaved = savedIds.value.includes(id)
+    savedIds.value = wasSaved ? savedIds.value.filter(x => x !== id) : [id, ...savedIds.value]
+    if (syncAccount()) {
+      const { error } = wasSaved
+        ? await supabase!.from('saved_listings').delete().eq('listing_id', id)
+        : await supabase!.from('saved_listings').upsert({ listing_id: id }, { onConflict: 'user_id,listing_id', ignoreDuplicates: true })
+      if (!error) return
+      if (!missingTable(error)) {
+        // Put the heart back the way it was and say why
+        savedIds.value = wasSaved ? [id, ...savedIds.value] : savedIds.value.filter(x => x !== id)
+        useToast().add({ title: 'Could not update saved homes', description: error.message, color: 'error' })
+        return
+      }
+    }
     writeLocal(SAVED_KEY, savedIds.value)
   }
+
   async function savedListings(): Promise<Listing[]> {
-    loadSaved()
+    await loadSaved()
     const ids = savedIds.value
     if (!ids.length) return []
     if (!supabase) return allDemoListings().filter(l => ids.includes(l.id))
@@ -358,5 +426,5 @@ export function useListings() {
     if (error) throw error
   }
 
-  return { isDemo, search, getById, getOwnerPhone, create, update, mine, setStatus, remove, savedIds, loadSaved, toggleSave, savedListings, report }
+  return { isDemo, search, getById, countView, getOwnerPhone, create, update, mine, setStatus, remove, savedIds, loadSaved, toggleSave, savedListings, report }
 }

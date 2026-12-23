@@ -116,7 +116,9 @@ The old address `kiraya-one.vercel.app` redirects to `kiraya.live` (Vercel → S
 ### Google search and sharing
 
 - **Sitemap:** https://kiraya.live/sitemap.xml lists the main pages, a search page per city and every live listing (refreshed hourly, `server/routes/sitemap.xml.ts`). Submit it once in **Google Search Console** (https://search.google.com/search-console → add `kiraya.live` → verify with a TXT record at Hostinger → Sitemaps).
-- **robots.txt** (`public/robots.txt`) keeps private pages (admin, dashboard, profile, login, sign up, saved) out of Google.
+- **robots.txt** (`public/robots.txt`) keeps private pages (admin, dashboard, profile, login, sign up, saved, alerts) out of Google.
+- **Structured data** (`app/utils/structuredData.ts`) tells Google what each page is: the home page describes Kiraya (Organization and WebSite), search pages list their homes with breadcrumbs, and each listing gives its rent, area, rooms, location and whether an owner or broker posted it. Check a page with Google's Rich Results Test (https://search.google.com/test/rich-results).
+- **City pages** (`/rent?city=Mohali` etc.) open with a short guide to renting in that city, its usual rents and links to popular sectors. The text is in `CITY_INFO` in `app/utils/localities.ts`.
 - Every page has a canonical link to its `kiraya.live` address. Shares on WhatsApp/Facebook/X show `public/og-image.png`; a listing shows its own title and first photo.
 - Security headers (no sniffing, no framing by other sites, limited browser permissions) are set in `routeRules` in `nuxt.config.ts`.
 
@@ -138,6 +140,29 @@ Owners and brokers use the same account type; when posting, they choose **Owner*
 - In a listing's last 7 days it shows **"Leaves search in N days"** and a **Renew (30 days)** button. The database never lets a listing stay up more than 30 days at a time.
 
 An **Edit listing** button also appears on the property page for its owner (and for admins).
+
+### Posting rules
+
+- **Sector / area** is chosen from a list for each city (`LOCALITIES` in `app/utils/localities.ts`). Typing "22" finds "Sector 22" and "ph 7" finds "Phase 7". An area that isn't listed can still be typed in, and it's tidied up the same way ("sec 9c" becomes "Sector 9C").
+- **Broker fee:** brokers must state what tenants pay them (15 days' rent, 1 month's rent, a fixed amount, no fee, or their own wording). It's shown on the listing as **Brokerage**. The database refuses a broker listing without a fee, so older broker listings need a fee added through **Edit**.
+- **Views** count once per browser per day. Visits by the listing's owner and by admins aren't counted.
+
+## 6c. Saved homes and home alerts
+
+- **Saved homes** (the heart) are kept in the user's account, so they show on every device they log in on. Homes saved before logging in move into the account at the next login. Without an account they stay on that device.
+- **Home alerts** (`/alerts`): on a search page, **Alert me** saves the current city, type and budget. When a matching home is posted, the user gets one email with the listing and a link to stop that alert. Each user can keep up to 10 alerts, and they manage them at `/alerts`. The person who posted the home isn't emailed about it.
+
+**Switch on alert emails (one time, free):**
+
+1. Run the latest `supabase/schema.sql` in **SQL Editor**. It adds the tables and turns on the `pg_net` extension that sends the emails. If it can't turn it on, switch on **pg_net** in **Database → Extensions**.
+2. In Resend: **API Keys → Create API key**, name `kiraya-alerts`, permission **Sending access**, domain `kiraya.live`. Copy it.
+3. In Supabase **SQL Editor**, run this with your key (it's stored encrypted in Supabase Vault and never reaches the app or GitHub):
+   ```sql
+   select vault.create_secret('re_your_key_here', 'resend_api_key');
+   ```
+   To replace it later: `select vault.update_secret((select id from vault.secrets where name = 'resend_api_key'), 're_new_key');`
+
+Until a key is stored, alerts are still saved but no emails go out. Emails come from `alerts@kiraya.live`. They share Resend's free limit with login emails (100 a day, 3,000 a month), and each new listing emails at most 100 people. To see Resend's latest replies, run `select status_code, content from net._http_response order by created desc limit 5;`.
 
 ## 7. Super admin dashboard (`/admin`)
 
@@ -168,13 +193,15 @@ Deleting an account completely is done in Supabase: **Authentication → Users**
 ```
 app/
   pages/            index (home), rent (search), property/[id], post (6-step form, also edits), profile,
-                    login, dashboard (my listings), admin (super admin), saved, terms, privacy
+                    login, dashboard (my listings), admin (super admin), saved, alerts, terms, privacy
   components/       header, mobile tab bar, listing card, filters, map, etc.
-  composables/      useSupabase, useAuth, useListings (Supabase or demo mode), useAdmin, useLeaflet
+  composables/      useSupabase, useAuth, useListings (Supabase or demo mode), useAlerts, useAdmin, useLeaflet
   data/             demo listings
   utils/labels.ts   cities, property types, amenities, formatting helpers
+  utils/localities.ts  sectors and areas per city, city guides
+  utils/structuredData.ts  Google structured data (JSON-LD)
 shared/types/       Listing types used everywhere
-supabase/schema.sql database tables, security rules, admins and photo storage
+supabase/schema.sql database tables, security rules, admins, photo storage, saved homes and alerts
 public/             PWA manifest, service worker, app icons
 ```
 

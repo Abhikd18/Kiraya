@@ -7,6 +7,34 @@ useSeoMeta({
 })
 
 const { search, isDemo } = useListings()
+const siteUrl = String(useRuntimeConfig().public.siteUrl || '').replace(/\/$/, '')
+
+// Structured data for Google: who runs the site, and the site itself
+useHead({
+  script: jsonLdScript({
+    '@graph': [
+      {
+        '@type': 'Organization',
+        '@id': `${siteUrl}/#organization`,
+        'name': 'Kiraya',
+        'url': `${siteUrl}/`,
+        'logo': `${siteUrl}/icons/icon-512.png`,
+        'email': 'abhi.kd18@gmail.com',
+        'areaServed': CITIES.map(c => ({ '@type': 'City', 'name': c }))
+      },
+      {
+        '@type': 'WebSite',
+        '@id': `${siteUrl}/#website`,
+        'name': 'Kiraya',
+        'alternateName': 'Kiraya – Rentals in Chandigarh Tricity',
+        'url': `${siteUrl}/`,
+        'inLanguage': 'en-IN',
+        'description': 'Broker-free flats, PGs and rooms for rent in Chandigarh, Mohali, Panchkula, Zirakpur, Kharar and New Chandigarh.',
+        'publisher': { '@id': `${siteUrl}/#organization` }
+      }
+    ]
+  })
+})
 const { data: latest, status, refresh } = await useAsyncData<Listing[]>('home-latest', () => search({ sort: 'newest' }).then(l => l.slice(0, 8)), {
   default: () => []
 })

@@ -7,5 +7,6 @@ Disallow: /login
 Disallow: /signup
 Disallow: /profile
 Disallow: /saved
+Disallow: /alerts
 
 Sitemap: https://kiraya.live/sitemap.xml

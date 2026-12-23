@@ -4,6 +4,10 @@ import type { City, Furnishing, Listing, ListingFilters, PropertyType, TenantPre
 const route = useRoute()
 const router = useRouter()
 const { search, isDemo } = useListings()
+const { user, init } = useAuth()
+const alerts = useAlerts()
+const toast = useToast()
+const siteUrl = String(useRuntimeConfig().public.siteUrl || '').replace(/\/$/, '')
 
 const num = (v: unknown) => (v ? Number(v) || null : null)
 const str = (v: unknown) => (typeof v === 'string' ? v : '')
@@ -66,11 +70,80 @@ const heading = computed(() => {
   return `${what} for rent in ${where}`
 })
 
+// A short guide on each city page, so the page is useful (and Google has something to read) even with few listings
+const cityInfo = computed(() => (filters.city ? CITY_INFO[filters.city as City] : null))
+const seoDescription = () => cityInfo.value
+  ? `${cityInfo.value.intro} Contact owners directly, with no brokerage on owner listings.`
+  : `Broker-free ${heading.value.toLowerCase()}. Verified owners, fresh listings, no spam.`
 useSeoMeta({
   title: () => `${heading.value} | Kiraya`,
-  description: () => `Broker-free ${heading.value.toLowerCase()}. Verified owners, fresh listings, no spam.`,
+  description: seoDescription,
   ogTitle: () => heading.value,
-  ogDescription: () => `Broker-free ${heading.value.toLowerCase()}. Verified owners, fresh listings, no spam.`
+  ogDescription: seoDescription
+})
+const rentRange = computed(() => {
+  if (results.value.length < 2) return null
+  const rents = results.value.map(l => l.rent)
+  return { min: Math.min(...rents), max: Math.max(...rents) }
+})
+/** Search text for an area link ("Gharuan (Chandigarh University)" → "Gharuan") */
+const areaQuery = (a: string) => a.replace(/\s*\(.*\)$/, '')
+
+// Structured data for Google: breadcrumbs, and the homes on this page
+useHead({
+  script: () => jsonLdScript({
+    '@graph': [
+      breadcrumbs(siteUrl, [
+        { name: 'Home', path: '/' },
+        filters.city ? { name: `Rent in ${filters.city}`, path: cityPath(filters.city as City) } : { name: 'Rent in Chandigarh Tricity', path: '/rent' }
+      ]),
+      ...(results.value.length
+        ? [{
+            '@type': 'ItemList',
+            'name': heading.value,
+            'itemListElement': results.value.slice(0, 30).map((l, i) => ({ '@type': 'ListItem', 'position': i + 1, 'url': `${siteUrl}/property/${l.id}`, 'name': l.title }))
+          }]
+        : [])
+    ]
+  })
+})
+
+// ---- "Alert me when a home is listed" ----
+const alertInput = computed(() => ({ city: filters.city, type: filters.type, maxRent: filters.maxRent }))
+const alertBusy = ref(false)
+const alertDone = ref(false)
+watch(alertInput, () => {
+  alertDone.value = false
+}, { deep: true })
+
+async function createAlert() {
+  await init()
+  if (!user.value) {
+    // Come back here after logging in and switch the alert on then
+    const next = router.resolve({ path: '/rent', query: { ...route.query, alert: '1' } }).fullPath
+    await navigateTo({ path: '/login', query: { next } })
+    return
+  }
+  alertBusy.value = true
+  try {
+    await alerts.create(alertInput.value)
+    alertDone.value = true
+    toast.add({ title: 'Alert is on', description: `We'll email you when ${alertLabel(alertInput.value).toLowerCase()} is posted. Manage alerts on the Alerts page.`, color: 'success' })
+  } catch (e) {
+    const msg = (e as Error).message
+    if (/already have/i.test(msg)) alertDone.value = true
+    toast.add({ title: /already have/i.test(msg) ? 'Alert is already on' : 'Could not set up the alert', description: msg, color: /already have/i.test(msg) ? 'info' : 'error' })
+  } finally {
+    alertBusy.value = false
+  }
+}
+
+onMounted(async () => {
+  if (route.query.alert !== '1') return
+  const { alert: _alert, ...rest } = route.query
+  router.replace({ query: rest })
+  await init()
+  if (user.value) createAlert()
 })
 
 const sortItems = [
@@ -87,7 +160,20 @@ const sortItems = [
         <h1 class="text-2xl font-bold">{{ heading }}</h1>
         <p class="text-sm text-stone-500">
           {{ status === 'pending' ? 'Searching…' : `${results.length} ${results.length === 1 ? 'home' : 'homes'} found` }}
+          <UButton
+            v-if="alerts.available && results.length"
+            size="xs"
+            variant="link"
+            :icon="alertDone ? 'i-lucide-bell-ring' : 'i-lucide-bell'"
+            :loading="alertBusy"
+            :disabled="alertDone"
+            class="ml-1 align-baseline"
+            @click="createAlert"
+          >
+            {{ alertDone ? 'Alert is on' : 'Alert me about new ones' }}
+          </UButton>
         </p>
+        <p v-if="cityInfo" class="mt-1 max-w-2xl text-sm text-stone-600 dark:text-stone-400">{{ cityInfo.intro }}</p>
       </div>
       <!-- On phones this row takes the full width and the sort box shrinks to fit -->
       <div class="flex w-full items-center gap-2 sm:w-auto">
@@ -126,11 +212,62 @@ const sortItems = [
           <div v-else class="rounded-2xl border border-dashed border-stone-300 p-10 text-center dark:border-stone-700">
             <UIcon name="i-lucide-search-x" class="mx-auto mb-3 size-10 text-stone-400" />
             <p class="font-semibold">No homes match these filters yet</p>
-            <p class="mb-4 text-sm text-stone-500">Try a bigger budget, another sector, or clear the filters.</p>
-            <UButton color="neutral" variant="outline" @click="reset">Clear filters</UButton>
+            <p class="mb-4 text-sm text-stone-500">
+              <template v-if="alerts.available">Get an email as soon as a matching home is posted, or try a bigger budget or another area.</template>
+              <template v-else>Try a bigger budget, another sector, or clear the filters.</template>
+            </p>
+            <div class="flex flex-wrap justify-center gap-2">
+              <UButton
+                v-if="alerts.available"
+                :icon="alertDone ? 'i-lucide-bell-ring' : 'i-lucide-bell'"
+                :loading="alertBusy"
+                :disabled="alertDone"
+                @click="createAlert"
+              >
+                {{ alertDone ? 'Alert is on' : 'Alert me when a home is listed' }}
+              </UButton>
+              <UButton color="neutral" variant="outline" @click="reset">Clear filters</UButton>
+            </div>
+            <p v-if="alerts.available" class="mt-3 text-xs text-stone-500">
+              Alert for: {{ alertLabel(alertInput) }}<template v-if="alertDone"> · <NuxtLink to="/alerts" class="underline">Manage alerts</NuxtLink></template>
+            </p>
           </div>
         </template>
       </section>
     </div>
+
+    <!-- City guide -->
+    <section v-if="cityInfo" class="mt-10 rounded-2xl border border-stone-200 bg-white p-6 dark:border-stone-800 dark:bg-stone-900">
+      <h2 class="text-lg font-semibold">Renting in {{ filters.city }}</h2>
+      <div class="mt-2 max-w-3xl space-y-2 text-sm text-stone-600 dark:text-stone-400">
+        <p v-for="p in cityInfo.about" :key="p">{{ p }}</p>
+        <p v-if="rentRange">Rents for the homes listed here right now range from {{ formatRent(rentRange.min) }} to {{ formatRent(rentRange.max) }} a month.</p>
+      </div>
+      <h3 class="mt-4 text-sm font-semibold">Popular areas in {{ filters.city }}</h3>
+      <div class="mt-2 flex flex-wrap gap-1.5">
+        <UButton
+          v-for="a in cityInfo.popular"
+          :key="a"
+          size="xs"
+          color="neutral"
+          variant="soft"
+          :to="{ path: '/rent', query: { city: filters.city, q: areaQuery(a) } }"
+        >
+          {{ a }}
+        </UButton>
+      </div>
+    </section>
+    <section v-else-if="!filters.q && !filters.type" class="mt-10 rounded-2xl border border-stone-200 bg-white p-6 dark:border-stone-800 dark:bg-stone-900">
+      <h2 class="text-lg font-semibold">Renting in Chandigarh Tricity</h2>
+      <p class="mt-2 max-w-3xl text-sm text-stone-600 dark:text-stone-400">
+        Kiraya covers Chandigarh, Mohali and Panchkula, and the nearby towns of Zirakpur, Kharar and New Chandigarh.
+        Owners post for free and every listing goes off search after 30 days unless renewed, so what you see is still available.
+      </p>
+      <div class="mt-3 flex flex-wrap gap-1.5">
+        <UButton v-for="c in CITIES" :key="c" size="xs" color="neutral" variant="soft" :to="{ path: '/rent', query: { city: c } }">
+          Homes in {{ c }}
+        </UButton>
+      </div>
+    </section>
   </div>
 </template>

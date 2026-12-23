@@ -3,7 +3,7 @@ useSeoMeta({ title: 'Terms of use | Kiraya' })
 </script>
 
 <template>
-  <LegalPage title="Terms of use" updated="10 December 2026">
+  <LegalPage title="Terms of use" updated="23 December 2026">
     <p>
       Kiraya is a listing platform that connects people who want to rent out a property with people looking for one.
       Kiraya is not a party to any rental agreement, does not own or manage any listed property and does not collect rent or deposits.
@@ -12,7 +12,7 @@ useSeoMeta({ title: 'Terms of use | Kiraya' })
     <ul>
       <li>You must own the property or have the owner's permission to rent it out.</li>
       <li>Photos, rent, deposit and location must be real and current. Mark the listing as rented once it is taken.</li>
-      <li>Brokers must choose "Broker / agent" when posting and state their fee.</li>
+      <li>Brokers must choose "Broker / agent" when posting and state their fee in the brokerage field, which is shown on the listing.</li>
       <li>Listings expire after 30 days unless renewed.</li>
       <li>We may remove any listing that is reported as fake, misleading or already rented.</li>
     </ul>

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-const { init } = useAuth()
+const { init, user } = useAuth()
 const { loadSaved } = useListings()
 
 // ---- SEO defaults for every page (pages can override, e.g. a listing uses its own photo) ----
@@ -40,6 +40,8 @@ onMounted(() => {
   if (authError.value) navigateTo('/login')
   init()
   loadSaved()
+  // Saved homes live on the account: reload them when someone logs in or out
+  watch(() => user.value?.id, () => loadSaved())
   // Register the service worker so Kiraya can be installed as an app
   if ('serviceWorker' in navigator && !import.meta.dev) {
     navigator.serviceWorker.register('/sw.js').catch(() => {})

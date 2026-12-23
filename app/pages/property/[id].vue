@@ -3,21 +3,24 @@ import type { Listing } from '#shared/types/listing'
 
 const route = useRoute()
 const id = String(route.params.id)
-const { getById, getOwnerPhone, toggleSave, savedIds, report, isDemo } = useListings()
-const { user, isAdmin } = useAuth()
+const { getById, countView, getOwnerPhone, toggleSave, savedIds, report, isDemo } = useListings()
+const { user, isAdmin, init } = useAuth()
 const toast = useToast()
+const siteUrl = String(useRuntimeConfig().public.siteUrl || '').replace(/\/$/, '')
 
-let retried = false
-const { data: listing, status, refresh } = await useAsyncData<Listing | null>(`listing-${id}`, () => getById(id, { countView: !retried }), {
+const { data: listing, status, refresh } = await useAsyncData<Listing | null>(`listing-${id}`, () => getById(id), {
   default: () => null
 })
 // The server only sees what a logged-out visitor sees. If it found nothing, look again in the browser:
 // the owner or an admin can open their paused/expired listing, and in demo mode a listing posted
 // in this browser is only in localStorage.
 onNuxtReady(() => {
-  if (listing.value) return
-  retried = true
-  refresh()
+  if (!listing.value) refresh()
+})
+// Count the visit in the browser, once we know who is looking (owners and admins aren't counted)
+onMounted(async () => {
+  await init()
+  if (listing.value) countView(listing.value)
 })
 // Tell Google a missing (or no longer live) listing is gone, so it drops out of search
 if (import.meta.server && !listing.value && !isDemo) {
@@ -55,6 +58,9 @@ useSeoMeta({
   ogImageHeight: () => listingPhoto() ? null : undefined,
   ogImageAlt: () => listingPhoto() ? seoTitle() : undefined
 })
+// Structured data for Google: the home, its rent, and breadcrumbs (Home > Rent in city > listing)
+useHead({ script: () => jsonLdScript(listing.value ? listingStructuredData(listing.value, siteUrl, seoDescription()) : null) })
+
 function listingPhoto() {
   const p = listing.value?.photos[0]
   return p?.startsWith('http') ? p : undefined
@@ -268,6 +274,10 @@ async function share() {
             <div class="flex justify-between"><dt class="text-stone-500">Security deposit</dt><dd class="font-medium">{{ formatRent(listing.deposit) }}</dd></div>
             <div class="flex justify-between"><dt class="text-stone-500">Maintenance</dt><dd class="font-medium">{{ listing.maintenance ? formatRent(listing.maintenance) + '/mo' : 'Included' }}</dd></div>
             <div class="flex justify-between"><dt class="text-stone-500">Rent negotiable</dt><dd class="font-medium">{{ listing.negotiable ? 'Yes' : 'No' }}</dd></div>
+            <div v-if="listing.postedBy === 'broker'" class="flex justify-between gap-3">
+              <dt class="text-stone-500">Brokerage</dt>
+              <dd class="text-right font-medium text-amber-700 dark:text-amber-400">{{ listing.brokerFee || 'Ask the broker' }}</dd>
+            </div>
           </dl>
 
           <div class="mt-5 border-t border-stone-200 pt-4 dark:border-stone-800">

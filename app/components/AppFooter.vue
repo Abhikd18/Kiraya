@@ -1,6 +1,6 @@
 <script setup lang="ts">
 const year = new Date().getFullYear()
-const cities = ['Chandigarh', 'Mohali', 'Panchkula', 'Zirakpur', 'Kharar']
+const cities = CITIES
 </script>
 
 <template>

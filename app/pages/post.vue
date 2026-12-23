@@ -40,6 +40,9 @@ const saving = ref(false)
 const form = reactive({
   type: 'flat' as PropertyType,
   postedBy: 'owner' as 'owner' | 'broker',
+  brokerFeeKind: undefined as BrokerFeeKind | undefined,
+  brokerFeeAmount: null as number | null,
+  brokerFeeText: '',
   title: '',
   description: '',
   city: 'Chandigarh' as City,
@@ -81,12 +84,13 @@ watch(user, (u) => {
 const existingPhotos = ref<string[]>([])
 async function loadForEdit() {
   try {
-    const l = await getById(editId, { countView: false })
+    const l = await getById(editId)
     if (!l) throw new Error('This listing was not found.')
     if (l.ownerId !== user.value?.id && !isAdmin.value) throw new Error('You can only edit your own listings.')
     Object.assign(form, {
       type: l.type,
       postedBy: l.postedBy,
+      ...parseBrokerFee(l.brokerFee),
       title: l.title,
       description: l.description,
       city: l.city,
@@ -159,6 +163,61 @@ function toggleTenant(v: TenantPreference) {
   const list = form.tenantPreference.filter(t => t !== 'any')
   toggle(list, v)
   form.tenantPreference = list.length ? list : ['any']
+}
+
+// ---- Sector / area: pick from the city's list, or type one that isn't listed ----
+const customAreas = ref<string[]>([])
+const areaItems = computed(() => {
+  const list = [...LOCALITIES[form.city]]
+  for (const a of [...customAreas.value, form.locality]) if (a && !list.includes(a)) list.unshift(a)
+  return list
+})
+const areaOpen = ref(false)
+function onCreateArea(item: string) {
+  const a = normalizeLocality(form.city, item)
+  if (a && !customAreas.value.includes(a)) customAreas.value.push(a)
+  form.locality = a
+  areaOpen.value = false
+}
+// Switching city clears an area that only exists in the old city ("Phase 7" isn't in Chandigarh)
+watch(() => form.city, (city, old) => {
+  if (form.locality && LOCALITIES[old].includes(form.locality) && !LOCALITIES[city].includes(form.locality)) form.locality = ''
+})
+
+// ---- Broker fee (brokers must state it, see the terms) ----
+type BrokerFeeKind = 'half' | 'month' | 'fixed' | 'none' | 'other'
+const BROKER_FEE_PRESETS: Partial<Record<BrokerFeeKind, string>> = {
+  half: '15 days\' rent',
+  month: '1 month\'s rent',
+  none: 'No fee for tenants (paid by the owner)'
+}
+const brokerFeeItems = [
+  { label: '15 days\' rent', value: 'half' },
+  { label: '1 month\'s rent', value: 'month' },
+  { label: 'A fixed amount', value: 'fixed' },
+  { label: 'No fee for tenants (owner pays)', value: 'none' },
+  { label: 'Something else', value: 'other' }
+]
+function brokerFeeValue(): string {
+  const k = form.brokerFeeKind
+  if (!k) return ''
+  if (k === 'fixed') return form.brokerFeeAmount && form.brokerFeeAmount > 0 ? formatRent(form.brokerFeeAmount) : ''
+  if (k === 'other') return form.brokerFeeText.trim()
+  return BROKER_FEE_PRESETS[k] ?? ''
+}
+function parseBrokerFee(fee?: string) {
+  const out = { brokerFeeKind: undefined as BrokerFeeKind | undefined, brokerFeeAmount: null as number | null, brokerFeeText: '' }
+  if (!fee) return out
+  const preset = (Object.entries(BROKER_FEE_PRESETS) as [BrokerFeeKind, string][]).find(([, v]) => v === fee)
+  if (preset) out.brokerFeeKind = preset[0]
+  else if (/^₹[\d,]+$/.test(fee)) {
+    out.brokerFeeKind = 'fixed'
+    out.brokerFeeAmount = Number(fee.replace(/\D/g, ''))
+  } else {
+    out.brokerFeeKind = 'other'
+    out.brokerFeeText = fee
+  }
+  return out
 }
 
 // ---- Location search (free OpenStreetMap search) ----
@@ -239,6 +298,7 @@ function stepError(s: number): string {
   if (s === 3) {
     if (!form.rent || form.rent < 500) return 'Enter the monthly rent.'
     if (form.deposit === null || form.deposit < 0) return 'Enter the security deposit (0 if none).'
+    if (form.postedBy === 'broker' && !brokerFeeValue()) return 'Enter your brokerage fee. Brokers must state it.'
   }
   if (s === 5) {
     if (!form.ownerName.trim()) return 'Enter your name.'
@@ -253,6 +313,7 @@ function next() {
     toast.add({ title: err, color: 'warning' })
     return
   }
+  if (step.value === 1) form.locality = normalizeLocality(form.city, form.locality)
   if (step.value === 1 && !form.title) {
     form.title = `${isRoomType.value ? typeLabel(form.type) : `${form.bhk} BHK ${typeLabel(form.type).toLowerCase()}`} in ${form.locality}`
   }
@@ -275,11 +336,12 @@ async function submit() {
       ownerName: form.ownerName.trim(),
       ownerPhone: form.ownerPhone.replace(/\D/g, '').slice(-10),
       postedBy: form.postedBy,
+      brokerFee: form.postedBy === 'broker' ? brokerFeeValue() : undefined,
       type: form.type,
       title: form.title.trim(),
       description: form.description.trim(),
       city: form.city,
-      locality: form.locality.trim(),
+      locality: normalizeLocality(form.city, form.locality),
       landmark: form.landmark.trim() || undefined,
       address: form.address.trim() || undefined,
       lat: form.pin!.lat,
@@ -374,7 +436,7 @@ async function submit() {
               <UButton :variant="form.postedBy === 'owner' ? 'solid' : 'outline'" :color="form.postedBy === 'owner' ? 'primary' : 'neutral'" @click="form.postedBy = 'owner'">Owner</UButton>
               <UButton :variant="form.postedBy === 'broker' ? 'solid' : 'outline'" :color="form.postedBy === 'broker' ? 'primary' : 'neutral'" @click="form.postedBy = 'broker'">Broker / agent</UButton>
             </div>
-            <p v-if="form.postedBy === 'broker'" class="mt-2 text-sm text-stone-500">Your listing will show a "Broker" label. Mention your fee in the description.</p>
+            <p v-if="form.postedBy === 'broker'" class="mt-2 text-sm text-stone-500">Your listing will show a "Broker" label and your fee. You'll enter the fee on the Price step.</p>
           </div>
         </div>
 
@@ -384,8 +446,17 @@ async function submit() {
             <UFormField label="City" required>
               <USelect v-model="form.city" :items="cityItems" class="w-full" />
             </UFormField>
-            <UFormField label="Sector / area" required>
-              <UInput v-model="form.locality" placeholder="e.g. Sector 35, Phase 7, VIP Road" class="w-full" />
+            <UFormField label="Sector / area" required hint="Not listed? Type it">
+              <USelectMenu
+                v-model="form.locality"
+                v-model:open="areaOpen"
+                :items="areaItems"
+                :create-item="{ when: 'empty', position: 'bottom' }"
+                :search-input="{ placeholder: 'Search, e.g. 35 or VIP Road' }"
+                placeholder="Choose sector or area"
+                class="w-full"
+                @create="onCreateArea"
+              />
             </UFormField>
             <UFormField label="Landmark" hint="Optional">
               <UInput v-model="form.landmark" placeholder="e.g. Near Sector 35 market" class="w-full" />
@@ -546,6 +617,17 @@ async function submit() {
           <div class="flex items-end pb-2">
             <UCheckbox v-model="form.negotiable" label="Rent is negotiable" />
           </div>
+          <template v-if="form.postedBy === 'broker'">
+            <UFormField label="Your brokerage fee" required hint="Shown to tenants" class="sm:col-span-2">
+              <USelect v-model="form.brokerFeeKind" :items="brokerFeeItems" placeholder="What do tenants pay you?" class="w-full sm:w-80" />
+            </UFormField>
+            <UFormField v-if="form.brokerFeeKind === 'fixed'" label="Fee amount (₹)" required>
+              <UInput v-model.number="form.brokerFeeAmount" type="number" :min="1" placeholder="e.g. 10000" class="w-full" />
+            </UFormField>
+            <UFormField v-if="form.brokerFeeKind === 'other'" label="Describe your fee" required class="sm:col-span-2">
+              <UInput v-model="form.brokerFeeText" :maxlength="100" placeholder="e.g. Half a month's rent, paid after moving in" class="w-full" />
+            </UFormField>
+          </template>
         </div>
 
         <!-- Step 5: Photos -->
@@ -590,6 +672,7 @@ async function submit() {
             <p class="mb-2 font-semibold">Summary</p>
             <p>{{ form.title || 'Untitled' }}</p>
             <p class="text-stone-500">{{ form.locality }}, {{ form.city }} · {{ form.rent ? formatRent(form.rent) + '/month' : 'No rent set' }} · {{ photoCount }} photos</p>
+            <p v-if="form.postedBy === 'broker'" class="text-stone-500">Brokerage: {{ brokerFeeValue() || 'not set' }}</p>
           </div>
           <p class="text-xs text-stone-500">
             By posting you confirm you own this property or are allowed to rent it out, and you agree to the

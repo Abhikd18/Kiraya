@@ -77,7 +77,7 @@ const seeds: Seed[] = [
     id: 'demo-6', type: 'flat', title: '2BHK on VIP Road with society amenities', city: 'Zirakpur', locality: 'VIP Road',
     lat: 30.643, lng: 76.818, bhk: 2, bathrooms: 2, areaSqft: 1150, floor: 7, totalFloors: 14, rent: 16500, deposit: 33000, maintenance: 2500,
     furnishing: 'semi-furnished', furnishingItems: ['Wardrobe', 'Geyser', 'Kitchen cabinets'], amenities: ['Lift', 'Gated society', 'Gym', 'Power backup', 'Car parking', 'Security / CCTV'],
-    tenantPreference: ['family', 'working'], postedBy: 'broker', ownerName: 'Tricity Homes (broker)', ownerPhone: '9800000006', views: 88, createdAt: ago(6),
+    tenantPreference: ['family', 'working'], postedBy: 'broker', brokerFee: '15 days\' rent', ownerName: 'Tricity Homes (broker)', ownerPhone: '9800000006', views: 88, createdAt: ago(6),
     description: 'Well maintained 2BHK in a gated society on VIP Road. Clubhouse and pool. Brokerage: 15 days rent.'
   },
   {
