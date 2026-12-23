@@ -163,6 +163,10 @@ begin
       new.views := old.views;
       new.owner_id := old.owner_id;
     end if;
+    -- A listing stays up for at most 30 days at a time; owners renew it from the dashboard
+    if tg_op = 'INSERT' or new.expires_at is distinct from old.expires_at then
+      new.expires_at := least(coalesce(new.expires_at, now() + interval '30 days'), now() + interval '30 days');
+    end if;
   end if;
   return new;
 end $$;
@@ -203,9 +207,12 @@ drop policy if exists "Admins can delete any listing" on public.listings;
 create policy "Admins can delete any listing" on public.listings
   for delete to authenticated using (public.is_admin());
 
+-- Blocked users can't edit (so they can't put their paused listings back up); they can still delete them
 drop policy if exists "Owners can edit their listings" on public.listings;
 create policy "Owners can edit their listings" on public.listings
-  for update to authenticated using (owner_id = auth.uid()) with check (owner_id = auth.uid());
+  for update to authenticated
+  using (owner_id = auth.uid() and not exists (select 1 from public.profiles p where p.id = auth.uid() and p.blocked))
+  with check (owner_id = auth.uid());
 
 drop policy if exists "Owners can delete their listings" on public.listings;
 create policy "Owners can delete their listings" on public.listings

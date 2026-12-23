@@ -7,15 +7,24 @@ const { getById, getOwnerPhone, toggleSave, savedIds, report, isDemo } = useList
 const { user, isAdmin } = useAuth()
 const toast = useToast()
 
-const { data: listing, status, refresh } = await useAsyncData<Listing | null>(`listing-${id}`, () => getById(id), {
+let retried = false
+const { data: listing, status, refresh } = await useAsyncData<Listing | null>(`listing-${id}`, () => getById(id, { countView: !retried }), {
   default: () => null
 })
-// Demo mode: a listing posted in this browser is only in localStorage, so look again on the client
-if (isDemo) {
-  onNuxtReady(() => {
-    if (!listing.value) refresh()
-  })
+// The server only sees what a logged-out visitor sees. If it found nothing, look again in the browser:
+// the owner or an admin can open their paused/expired listing, and in demo mode a listing posted
+// in this browser is only in localStorage.
+onNuxtReady(() => {
+  if (listing.value) return
+  retried = true
+  refresh()
+})
+// Tell Google a missing (or no longer live) listing is gone, so it drops out of search
+if (import.meta.server && !listing.value && !isDemo) {
+  const event = useRequestEvent()
+  if (event) setResponseStatus(event, 404)
 }
+useHead({ meta: () => listing.value ? [] : [{ name: 'robots', content: 'noindex' }] })
 
 const photo = ref(0)
 const phone = ref<string | null>(null)
@@ -40,8 +49,16 @@ useSeoMeta({
   // Shares on WhatsApp/Facebook show the listing's own title, text and first photo
   ogTitle: seoTitle,
   ogDescription: seoDescription,
-  ogImage: () => listing.value?.photos[0]?.startsWith('http') ? listing.value.photos[0] : undefined
+  ogImage: () => listingPhoto(),
+  // The site's default share image is 1200x630; a listing photo can be any size, so don't claim one
+  ogImageWidth: () => listingPhoto() ? null : undefined,
+  ogImageHeight: () => listingPhoto() ? null : undefined,
+  ogImageAlt: () => listingPhoto() ? seoTitle() : undefined
 })
+function listingPhoto() {
+  const p = listing.value?.photos[0]
+  return p?.startsWith('http') ? p : undefined
+}
 
 const facts = computed(() => {
   const l = listing.value

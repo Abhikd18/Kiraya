@@ -134,6 +134,7 @@ Owners and brokers use the same account type; when posting, they choose **Owner*
 
 - **Edit:** opens the same 6-step form filled in with the listing. Change anything (type, location and map pin, details, rent, photos, phone), jump between steps at the top, then tap **Save changes** on the last step. The "House no. / full address" box starts empty because it's stored privately; leave it empty to keep the saved address. Editing doesn't change the status or the 30-day expiry.
 - **Mark as rented**, **Pause**, **Make live (30 days)** and **Delete**.
+- In a listing's last 7 days it shows **"Leaves search in N days"** and a **Renew (30 days)** button. The database never lets a listing stay up more than 30 days at a time.
 
 An **Edit listing** button also appears on the property page for its owner (and for admins).
 
@@ -156,7 +157,7 @@ Admins see an **Admin** link in the header and an **Admin panel** button on thei
 |---|---|
 | **Overview** | Counts of live, paused, rented and expired listings, users, open reports and unverified listings. Tap a count to open that list. |
 | **Listings** | Every listing in any status, with search and filters. **Edit** any listing, **Publish** (live for 30 days), **Pause** (hidden from search), **Mark rented**, **Verify / Remove verified** (the green badge), **Delete**. |
-| **Users** | Every account (tenants, students and owners all use the same kind of account). **Block** stops the user from posting and pauses their live listings; **Unblock** lets them post again. **Listings** shows that user's listings. |
+| **Users** | Every account (tenants, students and owners all use the same kind of account). **Block** stops the user from posting or editing and pauses their live listings (they can't put them back up); **Unblock** lets them post again. **Listings** shows that user's listings. |
 | **Reports** | Reports sent with "Report this listing". **Pause listing**, **Resolved**, **Dismiss**. |
 
 Deleting an account completely is done in Supabase: **Authentication → Users** (this also deletes their listings).

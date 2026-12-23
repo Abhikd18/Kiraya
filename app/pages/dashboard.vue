@@ -41,6 +41,13 @@ const statusColor: Record<ListingStatus, 'success' | 'warning' | 'neutral' | 'er
 function isExpired(l: Listing) {
   return new Date(l.expiresAt).getTime() < Date.now()
 }
+/** Days left before a live listing drops out of search (shown in the last week, so owners can renew in time). */
+function daysLeft(l: Listing) {
+  return Math.max(0, Math.ceil((new Date(l.expiresAt).getTime() - Date.now()) / 86400000))
+}
+function expiringSoon(l: Listing) {
+  return l.status === 'live' && !isExpired(l) && daysLeft(l) <= 7
+}
 
 async function change(l: Listing, status: ListingStatus) {
   try {
@@ -129,9 +136,17 @@ const stats = computed(() => ({
             </div>
             <NuxtLink :to="`/property/${l.id}`" class="mt-1 block truncate font-semibold hover:text-orange-600">{{ l.title }}</NuxtLink>
             <p class="text-sm text-stone-500">{{ l.locality }}, {{ l.city }} · {{ formatRent(l.rent) }}/month</p>
+            <p v-if="expiringSoon(l)" class="mt-1 flex items-center gap-1 text-sm font-medium text-amber-700 dark:text-amber-400">
+              <UIcon name="i-lucide-clock" class="size-4 shrink-0" />
+              {{ daysLeft(l) <= 1 ? 'Leaves search within a day' : `Leaves search in ${daysLeft(l)} days` }} – renew to keep it up
+            </p>
+            <p v-else-if="isExpired(l) && l.status === 'live'" class="mt-1 text-sm text-red-600 dark:text-red-400">
+              Expired – no longer shown in search. Make it live again if it's still available.
+            </p>
             <div class="mt-3 flex flex-wrap gap-2">
               <UButton size="xs" color="neutral" variant="outline" icon="i-lucide-pencil" :to="`/post?edit=${l.id}`">Edit</UButton>
               <UButton v-if="l.status !== 'live' || isExpired(l)" size="xs" icon="i-lucide-refresh-cw" @click="change(l, 'live')">Make live (30 days)</UButton>
+              <UButton v-if="expiringSoon(l)" size="xs" icon="i-lucide-refresh-cw" @click="change(l, 'live')">Renew (30 days)</UButton>
               <UButton v-if="l.status === 'live' && !isExpired(l)" size="xs" color="info" variant="soft" icon="i-lucide-check" @click="change(l, 'rented')">Mark as rented</UButton>
               <UButton v-if="l.status === 'live' && !isExpired(l)" size="xs" color="neutral" variant="soft" icon="i-lucide-pause" @click="change(l, 'paused')">Pause</UButton>
               <UButton size="xs" color="error" variant="ghost" icon="i-lucide-trash-2" @click="del(l)">Delete</UButton>

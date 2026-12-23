@@ -6,6 +6,9 @@ const SAVED_KEY = 'kiraya-saved'
 const REPORTS_KEY = 'kiraya-reports'
 const DAY = 86400000
 // Every column except the private "address" (see supabase/schema.sql), so select('*') is not used
+// The database silently skips edits a user isn't allowed to make (not their listing, or their account is blocked)
+const NOT_ALLOWED_TO_EDIT = 'This listing could not be changed. You can only edit your own listings, and blocked accounts can\'t make changes. Contact Kiraya support if you think this is a mistake.'
+
 export const COLUMNS = 'id,owner_id,owner_name,posted_by,type,title,description,city,locality,landmark,lat,lng,bhk,bathrooms,area_sqft,floor,total_floors,furnishing,furnishing_items,amenities,tenant_preference,veg_only,pets_allowed,rent,deposit,maintenance,electricity,negotiable,available_from,photos,pg,house_rules,verified,status,views,created_at,expires_at'
 
 // ---------- mapping between the database (snake_case) and the app (camelCase) ----------
@@ -287,7 +290,7 @@ export function useListings() {
     if (!input.address) delete row.address
     const { data, error } = await supabase.from('listings').update(row).eq('id', id).select('id')
     if (error) throw error
-    if (!data?.length) throw new Error('You can only edit your own listings.')
+    if (!data?.length) throw new Error(NOT_ALLOWED_TO_EDIT)
     const { error: contactError } = await supabase.from('listing_contacts').upsert({ listing_id: id, phone: input.ownerPhone })
     if (contactError) throw contactError
   }
@@ -308,8 +311,9 @@ export function useListings() {
     }
     const patch: Record<string, unknown> = { status }
     if (status === 'live') patch.expires_at = new Date(Date.now() + 30 * DAY).toISOString()
-    const { error } = await supabase.from('listings').update(patch).eq('id', id)
+    const { data, error } = await supabase.from('listings').update(patch).eq('id', id).select('id')
     if (error) throw error
+    if (!data?.length) throw new Error(NOT_ALLOWED_TO_EDIT)
   }
 
   async function remove(id: string) {
