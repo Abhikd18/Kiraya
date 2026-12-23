@@ -1,5 +1,5 @@
 // Kiraya service worker: makes the site installable and keeps it usable on weak mobile networks.
-const VERSION = 'kiraya-v1'
+const VERSION = 'kiraya-v2'
 const OFFLINE_URLS = ['/', '/rent', '/manifest.webmanifest', '/icons/icon-192.png']
 
 self.addEventListener('install', (event) => {

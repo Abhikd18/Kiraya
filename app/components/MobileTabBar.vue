@@ -22,7 +22,7 @@ function active(to: string) {
         <NuxtLink
           :to="t.to"
           class="flex flex-col items-center gap-0.5 py-2 text-[11px] font-medium"
-          :class="active(t.to) ? 'text-orange-600' : 'text-stone-500'"
+          :class="active(t.to) ? 'text-primary' : 'text-stone-500'"
         >
           <UIcon :name="t.icon" class="size-6" />
           {{ t.label }}

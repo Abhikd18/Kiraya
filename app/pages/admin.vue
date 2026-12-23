@@ -242,7 +242,7 @@ const tabs = computed(() => [
       <aside class="mb-6 lg:mb-0">
         <div class="mb-4 hidden lg:block">
           <p class="flex items-center gap-2 text-lg font-bold">
-            <UIcon name="i-lucide-shield-check" class="size-5 text-orange-600" /> Admin
+            <UIcon name="i-lucide-shield-check" class="size-5 text-primary" /> Admin
           </p>
           <p class="text-xs text-stone-500">{{ user.email }}</p>
         </div>
@@ -252,7 +252,7 @@ const tabs = computed(() => [
             :key="t.value"
             type="button"
             class="flex shrink-0 items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition"
-            :class="tab === t.value ? 'bg-white text-orange-700 shadow-sm dark:bg-stone-900 dark:text-orange-300' : 'text-stone-600 hover:bg-white/60 hover:text-stone-900 dark:text-stone-300 dark:hover:bg-stone-800 dark:hover:text-white'"
+            :class="tab === t.value ? 'bg-white text-primary-700 shadow-sm dark:bg-stone-900 dark:text-primary-300' : 'text-stone-600 hover:bg-white/60 hover:text-stone-900 dark:text-stone-300 dark:hover:bg-stone-800 dark:hover:text-white'"
             @click="tab = t.value"
           >
             <UIcon :name="t.icon" class="size-4" />
@@ -283,7 +283,7 @@ const tabs = computed(() => [
         </div>
 
         <div class="flex items-center justify-between gap-3 lg:hidden">
-          <h1 class="flex items-center gap-2 text-2xl font-bold"><UIcon name="i-lucide-shield-check" class="size-6 text-orange-600" /> Admin</h1>
+          <h1 class="flex items-center gap-2 text-2xl font-bold"><UIcon name="i-lucide-shield-check" class="size-6 text-primary" /> Admin</h1>
           <UButton color="neutral" variant="outline" size="sm" icon="i-lucide-refresh-cw" :loading="loading" @click="load">Refresh</UButton>
         </div>
 
@@ -301,7 +301,7 @@ const tabs = computed(() => [
               ]"
               :key="s.label"
               type="button"
-              class="rounded-2xl border border-stone-200 bg-white p-4 text-left transition hover:border-orange-400 dark:border-stone-800 dark:bg-stone-900"
+              class="rounded-2xl border border-stone-200 bg-white p-4 text-left transition hover:border-primary-400 dark:border-stone-800 dark:bg-stone-900"
               @click="showListings(s.go as ListingStatus)"
             >
               <UIcon :name="s.icon" class="mb-2 size-5 text-stone-400" />
@@ -311,17 +311,17 @@ const tabs = computed(() => [
           </div>
 
           <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            <button type="button" class="rounded-2xl border border-stone-200 bg-white p-4 text-left hover:border-orange-400 dark:border-stone-800 dark:bg-stone-900" @click="tab = 'users'">
+            <button type="button" class="rounded-2xl border border-stone-200 bg-white p-4 text-left hover:border-primary-400 dark:border-stone-800 dark:bg-stone-900" @click="tab = 'users'">
               <p class="text-2xl font-bold">{{ stats.users }}</p>
               <p class="text-sm text-stone-500">Users<span v-if="stats.blocked"> · {{ stats.blocked }} blocked</span></p>
               <p v-if="stats.newUsers" class="mt-1 text-xs font-medium text-emerald-600">+{{ stats.newUsers }} this week</p>
             </button>
-            <button type="button" class="rounded-2xl border border-stone-200 bg-white p-4 text-left hover:border-orange-400 dark:border-stone-800 dark:bg-stone-900" @click="showListings('all')">
+            <button type="button" class="rounded-2xl border border-stone-200 bg-white p-4 text-left hover:border-primary-400 dark:border-stone-800 dark:bg-stone-900" @click="showListings('all')">
               <p class="text-2xl font-bold">{{ stats.total }}</p>
               <p class="text-sm text-stone-500">All listings</p>
               <p v-if="stats.newListings" class="mt-1 text-xs font-medium text-emerald-600">+{{ stats.newListings }} this week</p>
             </button>
-            <button type="button" class="rounded-2xl border border-stone-200 bg-white p-4 text-left hover:border-orange-400 dark:border-stone-800 dark:bg-stone-900" @click="tab = 'reports'">
+            <button type="button" class="rounded-2xl border border-stone-200 bg-white p-4 text-left hover:border-primary-400 dark:border-stone-800 dark:bg-stone-900" @click="tab = 'reports'">
               <p class="text-2xl font-bold" :class="stats.openReports ? 'text-red-600' : ''">{{ stats.openReports }}</p>
               <p class="text-sm text-stone-500">Open reports</p>
             </button>
@@ -371,7 +371,7 @@ const tabs = computed(() => [
               <ul v-if="newestUsers.length" class="divide-y divide-stone-100 dark:divide-stone-800">
                 <li v-for="u in newestUsers" :key="u.id" class="flex items-center justify-between gap-3 py-2.5">
                   <button type="button" class="min-w-0 text-left" @click="showUser(u.id)">
-                    <p class="flex flex-wrap items-center gap-1.5 text-sm font-semibold hover:text-orange-600">
+                    <p class="flex flex-wrap items-center gap-1.5 text-sm font-semibold hover:text-primary">
                       {{ u.name || '(no name)' }}
                       <UBadge v-if="u.role" size="sm" color="neutral" variant="outline" :label="roleLabel(u.role)" />
                       <UBadge v-if="u.blocked" size="sm" color="error" variant="soft" label="Blocked" />
@@ -397,7 +397,7 @@ const tabs = computed(() => [
                 <li v-for="c in byCity" :key="c.label">
                   <button type="button" class="grid w-full grid-cols-[110px_1fr_2rem] items-center gap-3 text-left text-sm" @click="listingQuery = c.label; listingStatus = 'live'; ownerFilter = ''; tab = 'listings'">
                     <span class="truncate text-stone-600 dark:text-stone-300">{{ c.label }}</span>
-                    <span class="h-2.5 overflow-hidden rounded-full bg-stone-100 dark:bg-stone-800"><span class="block h-full rounded-full bg-orange-500" :style="{ width: c.pct + '%' }" /></span>
+                    <span class="h-2.5 overflow-hidden rounded-full bg-stone-100 dark:bg-stone-800"><span class="block h-full rounded-full bg-primary-500" :style="{ width: c.pct + '%' }" /></span>
                     <span class="text-right font-medium tabular-nums">{{ c.count }}</span>
                   </button>
                 </li>
@@ -429,7 +429,7 @@ const tabs = computed(() => [
               <li v-for="r in openReports.slice(0, 3)" :key="r.id" class="flex flex-wrap items-center justify-between gap-2 py-2.5">
                 <div class="min-w-0 text-sm">
                   <p class="font-semibold">{{ r.reason }}</p>
-                  <NuxtLink :to="`/property/${r.listingId}`" class="truncate text-stone-500 underline hover:text-orange-600">{{ r.listingTitle }}</NuxtLink>
+                  <NuxtLink :to="`/property/${r.listingId}`" class="truncate text-stone-500 underline hover:text-primary">{{ r.listingTitle }}</NuxtLink>
                 </div>
                 <div class="flex gap-1.5">
                   <UButton v-if="r.listingStatus === 'live'" size="xs" color="error" variant="soft" icon="i-lucide-pause" :loading="busy === r.id" @click="pauseReported(r)">Pause listing</UButton>
@@ -479,7 +479,7 @@ const tabs = computed(() => [
             <li v-for="u in filteredUsers" :key="u.id">
               <button type="button" class="flex w-full items-center justify-between gap-3 p-4 text-left hover:bg-stone-50 dark:hover:bg-stone-800/50" :aria-expanded="openUser === u.id" @click="openUser = openUser === u.id ? '' : u.id">
                 <span class="flex min-w-0 items-center gap-3">
-                  <span class="grid size-10 shrink-0 place-items-center rounded-full bg-orange-100 font-bold text-orange-700 dark:bg-orange-950 dark:text-orange-300">{{ (u.name || u.email || '?').charAt(0).toUpperCase() }}</span>
+                  <span class="grid size-10 shrink-0 place-items-center rounded-full bg-primary-100 font-bold text-primary-700 dark:bg-primary-950 dark:text-primary-300">{{ (u.name || u.email || '?').charAt(0).toUpperCase() }}</span>
                   <span class="min-w-0">
                     <span class="flex flex-wrap items-center gap-1.5 font-semibold">
                       {{ u.name || '(no name)' }}
@@ -554,7 +554,7 @@ const tabs = computed(() => [
               </div>
               <p class="mt-1 text-sm text-stone-500">
                 Listing:
-                <NuxtLink :to="`/property/${r.listingId}`" class="underline hover:text-orange-600">{{ r.listingTitle }}</NuxtLink>
+                <NuxtLink :to="`/property/${r.listingId}`" class="underline hover:text-primary">{{ r.listingTitle }}</NuxtLink>
                 <template v-if="r.listingStatus"> ({{ r.listingStatus }})</template>
               </p>
               <div v-if="r.status === 'open'" class="mt-3 flex flex-wrap gap-2">

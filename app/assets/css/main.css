@@ -9,10 +9,10 @@ html {
   scroll-behavior: smooth;
 }
 
-/* Light mode: one shade darker than Nuxt UI's defaults so button text stays readable,
-   including on hover. Orange-600 is also Kiraya's brand colour (#ea580c). Dark mode keeps the defaults. */
+/* Light mode: darker than Nuxt UI's defaults so white button text stays readable (teal-700 on white is 5.5:1),
+   including on hover. Teal-700 (#0f766e) is also Kiraya's brand colour. Dark mode keeps the defaults. */
 :root:not(.dark) {
-  --ui-primary: var(--ui-color-primary-600);
+  --ui-primary: var(--ui-color-primary-700);
   --ui-success: var(--ui-color-success-700);
   --ui-info: var(--ui-color-info-700);
   --ui-error: var(--ui-color-error-600);

@@ -60,16 +60,16 @@ const cityCards = [
 <template>
   <div>
     <!-- Hero -->
-    <section class="relative overflow-hidden bg-gradient-to-br from-orange-600 via-orange-500 to-amber-500">
+    <section class="relative overflow-hidden bg-gradient-to-br from-primary-800 via-primary-700 to-primary-600">
       <div class="absolute inset-0 opacity-10 [background-image:radial-gradient(white_1px,transparent_1px)] [background-size:20px_20px]" />
       <div class="relative mx-auto max-w-5xl px-4 py-14 sm:py-20">
         <p class="mb-3 inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-sm font-medium text-white">
-          <UIcon name="i-lucide-map-pin" class="size-4" /> Chandigarh · Mohali · Panchkula · Zirakpur · Kharar
+          <UIcon name="i-lucide-map-pin" class="size-4" /> Chandigarh · Mohali · Panchkula · Zirakpur · Kharar · New Chandigarh
         </p>
         <h1 class="max-w-3xl text-4xl font-extrabold leading-tight text-white sm:text-5xl">
           Find your next home in Tricity, without a broker.
         </h1>
-        <p class="mt-4 max-w-2xl text-lg text-orange-50">
+        <p class="mt-4 max-w-2xl text-lg text-primary-50">
           Flats, PGs and rooms posted directly by owners. Fresh listings only, every one checked.
         </p>
         <div class="mt-8">
@@ -106,7 +106,7 @@ const cityCards = [
         <div v-for="i in 4" :key="i" class="aspect-[4/5] animate-pulse rounded-2xl bg-stone-200 dark:bg-stone-800" />
       </div>
       <div v-else class="rounded-2xl border border-dashed border-stone-300 p-10 text-center dark:border-stone-700">
-        <UIcon name="i-lucide-house-plus" class="mx-auto mb-3 size-10 text-orange-600" />
+        <UIcon name="i-lucide-house-plus" class="mx-auto mb-3 size-10 text-primary" />
         <p class="font-semibold">No listings yet</p>
         <p class="mb-4 text-sm text-stone-500">Be the first to post a flat, PG or room in Tricity. It's free.</p>
         <UButton to="/post" icon="i-lucide-plus">Post property free</UButton>
@@ -121,9 +121,9 @@ const cityCards = [
           v-for="c in cityCards"
           :key="c.name"
           :to="{ path: '/rent', query: { city: c.name } }"
-          class="rounded-2xl border border-stone-200 bg-white p-4 transition hover:border-orange-400 hover:shadow-sm dark:border-stone-800 dark:bg-stone-900"
+          class="rounded-2xl border border-stone-200 bg-white p-4 transition hover:border-primary-400 hover:shadow-sm dark:border-stone-800 dark:bg-stone-900"
         >
-          <UIcon name="i-lucide-building" class="mb-2 size-6 text-orange-600" />
+          <UIcon name="i-lucide-building" class="mb-2 size-6 text-primary" />
           <p class="font-semibold">{{ c.name }}</p>
           <p class="text-xs text-stone-500">{{ c.note }}</p>
         </NuxtLink>
@@ -137,7 +137,7 @@ const cityCards = [
         <div class="grid gap-6 md:grid-cols-3">
           <div v-for="(s, i) in steps" :key="s.title" class="rounded-2xl bg-stone-50 p-6 dark:bg-stone-950">
             <div class="mb-4 flex items-center gap-3">
-              <span class="grid size-10 place-items-center rounded-xl bg-orange-100 text-orange-700 dark:bg-orange-950 dark:text-orange-300">
+              <span class="grid size-10 place-items-center rounded-xl bg-primary-100 text-primary-700 dark:bg-primary-950 dark:text-primary-300">
                 <UIcon :name="s.icon" class="size-5" />
               </span>
               <span class="text-sm font-semibold text-stone-400">Step {{ i + 1 }}</span>

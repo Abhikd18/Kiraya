@@ -39,7 +39,7 @@ const saved = computed(() => savedIds.value.includes(props.listing.id))
           @click="toggleSave(listing.id)"
         />
       </div>
-      <NuxtLink :to="`/property/${listing.id}`" class="line-clamp-1 text-sm text-stone-600 hover:text-orange-600 dark:text-stone-400">
+      <NuxtLink :to="`/property/${listing.id}`" class="line-clamp-1 text-sm text-stone-600 hover:text-primary dark:text-stone-400">
         {{ listing.title }}
       </NuxtLink>
       <p class="flex items-center gap-1 text-sm text-stone-500">

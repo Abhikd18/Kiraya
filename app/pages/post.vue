@@ -402,7 +402,7 @@ async function submit() {
           <button
             type="button"
             class="w-full min-w-16 rounded-full px-3 py-1.5 text-xs font-medium transition"
-            :class="i === step ? 'bg-orange-600 text-white' : i < step ? 'bg-orange-100 text-orange-800 dark:bg-orange-950 dark:text-orange-200' : 'bg-stone-200 text-stone-500 dark:bg-stone-800'"
+            :class="i === step ? 'bg-primary-700 text-white' : i < step ? 'bg-primary-100 text-primary-800 dark:bg-primary-950 dark:text-primary-200' : 'bg-stone-200 text-stone-500 dark:bg-stone-800'"
             :disabled="!editing && i > step"
             @click="step = i"
           >
@@ -422,7 +422,7 @@ async function submit() {
                 :key="t.value"
                 type="button"
                 class="flex flex-col items-center gap-2 rounded-xl border-2 p-4 text-sm font-medium transition"
-                :class="form.type === t.value ? 'border-orange-500 bg-orange-50 text-orange-800 dark:bg-orange-950/40 dark:text-orange-200' : 'border-stone-200 hover:border-stone-300 dark:border-stone-700'"
+                :class="form.type === t.value ? 'border-primary-500 bg-primary-50 text-primary-800 dark:bg-primary-950/40 dark:text-primary-200' : 'border-stone-200 hover:border-stone-300 dark:border-stone-700'"
                 @click="form.type = t.value"
               >
                 <UIcon :name="t.icon" class="size-7" />
@@ -636,8 +636,8 @@ async function submit() {
             Listings with 4 or more clear photos get many more calls. Add the bedroom, kitchen, bathroom and the outside view.
             <span v-if="isDemo" class="block text-amber-700">Demo mode: up to 4 photos, saved in this browser only.</span>
           </p>
-          <label class="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-stone-300 p-8 text-center hover:border-orange-400 dark:border-stone-700">
-            <UIcon name="i-lucide-image-plus" class="size-10 text-orange-600" />
+          <label class="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-stone-300 p-8 text-center hover:border-primary-400 dark:border-stone-700">
+            <UIcon name="i-lucide-image-plus" class="size-10 text-primary" />
             <span class="font-medium">Tap to add photos</span>
             <span class="text-xs text-stone-500">{{ photoCount }} / {{ maxPhotos }} added · JPG or PNG</span>
             <input type="file" accept="image/*" multiple class="hidden" @change="onFiles">
@@ -651,7 +651,7 @@ async function submit() {
             <div v-for="(p, i) in previews" :key="p" class="relative aspect-square overflow-hidden rounded-xl">
               <img :src="p" alt="" class="size-full object-cover">
               <span v-if="i === 0 && !existingPhotos.length" class="absolute left-1 top-1 rounded bg-black/60 px-1.5 text-[10px] text-white">Cover</span>
-              <span v-else-if="editing" class="absolute left-1 top-1 rounded bg-orange-600 px-1.5 text-[10px] text-white">New</span>
+              <span v-else-if="editing" class="absolute left-1 top-1 rounded bg-primary-700 px-1.5 text-[10px] text-white">New</span>
               <UButton size="xs" color="neutral" icon="i-lucide-x" class="absolute right-1 top-1" aria-label="Remove photo" @click="removePhoto(i)" />
             </div>
           </div>

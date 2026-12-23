@@ -175,7 +175,7 @@ async function share() {
               :key="i"
               type="button"
               class="h-16 w-24 shrink-0 overflow-hidden rounded-lg ring-2"
-              :class="i === photo ? 'ring-orange-500' : 'ring-transparent'"
+              :class="i === photo ? 'ring-primary-500' : 'ring-transparent'"
               @click="photo = i"
             >
               <img :src="p" :alt="`Photo ${i + 1}`" class="size-full object-cover">

@@ -34,7 +34,7 @@ function priceIcon(rent: number) {
   return L.divIcon({
     className: '',
     iconSize: [0, 0],
-    html: `<div style="width:max-content;background:#ea580c;color:#fff;font:600 12px system-ui;padding:3px 8px;border-radius:999px;box-shadow:0 1px 4px rgba(0,0,0,.3);white-space:nowrap;transform:translate(-50%,-50%)">₹${label}</div>`
+    html: `<div style="width:max-content;background:var(--ui-color-primary-700,#0f766e);color:#fff;font:600 12px system-ui;padding:3px 8px;border-radius:999px;box-shadow:0 1px 4px rgba(0,0,0,.3);white-space:nowrap;transform:translate(-50%,-50%)">₹${label}</div>`
   })
 }
 

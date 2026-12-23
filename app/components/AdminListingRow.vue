@@ -25,12 +25,12 @@ const posted = computed(() => new Date(props.listing.createdAt).toLocaleDateStri
         <UBadge v-if="listing.postedBy === 'broker'" color="warning" variant="outline" size="sm" label="Broker" />
         <span v-if="!compact" class="text-xs text-stone-500">{{ listing.views }} views · posted {{ posted }}</span>
       </div>
-      <NuxtLink :to="`/property/${listing.id}`" class="mt-0.5 block truncate font-semibold hover:text-orange-600">{{ listing.title }}</NuxtLink>
+      <NuxtLink :to="`/property/${listing.id}`" class="mt-0.5 block truncate font-semibold hover:text-primary">{{ listing.title }}</NuxtLink>
       <p class="truncate text-sm text-stone-500">
         {{ listing.locality }}, {{ listing.city }} · {{ formatRent(listing.rent) }}/mo
         <template v-if="owner">
           ·
-          <button type="button" class="underline hover:text-orange-600" @click="$emit('owner')">{{ owner }}</button>
+          <button type="button" class="underline hover:text-primary" @click="$emit('owner')">{{ owner }}</button>
         </template>
       </p>
       <div class="mt-2 flex flex-wrap gap-1.5">

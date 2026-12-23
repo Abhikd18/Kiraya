@@ -51,7 +51,7 @@ onMounted(() => {
 
 <template>
   <UApp>
-    <NuxtLoadingIndicator color="#ea580c" />
+    <NuxtLoadingIndicator color="#0f766e" />
     <NuxtLayout>
       <NuxtPage />
     </NuxtLayout>

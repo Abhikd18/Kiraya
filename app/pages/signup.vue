@@ -115,7 +115,7 @@ async function google() {
       <!-- Step 2: check your email -->
       <template v-if="stage === 'check-email'">
         <div class="mb-6 text-center">
-          <span class="mx-auto mb-3 grid size-12 place-items-center rounded-2xl bg-orange-600 text-white">
+          <span class="mx-auto mb-3 grid size-12 place-items-center rounded-2xl bg-primary-700 text-white">
             <UIcon name="i-lucide-mail-check" class="size-6" />
           </span>
           <h1 class="text-2xl font-bold">Check your email</h1>
@@ -151,7 +151,7 @@ async function google() {
       <!-- Step 1: the form -->
       <template v-else>
         <div class="mb-6 text-center">
-          <span class="mx-auto mb-3 grid size-12 place-items-center rounded-2xl bg-orange-600 text-white">
+          <span class="mx-auto mb-3 grid size-12 place-items-center rounded-2xl bg-primary-700 text-white">
             <UIcon name="i-lucide-user-plus" class="size-6" />
           </span>
           <h1 class="text-2xl font-bold">Create your account</h1>
@@ -208,7 +208,7 @@ async function google() {
                   :key="r.value"
                   type="button"
                   class="flex items-center gap-2 rounded-xl border-2 px-3 py-2.5 text-left text-sm font-medium transition"
-                  :class="form.role === r.value ? 'border-orange-500 bg-orange-50 text-orange-800 dark:bg-orange-950/40 dark:text-orange-200' : 'border-stone-200 hover:border-stone-300 dark:border-stone-700'"
+                  :class="form.role === r.value ? 'border-primary-500 bg-primary-50 text-primary-800 dark:bg-primary-950/40 dark:text-primary-200' : 'border-stone-200 hover:border-stone-300 dark:border-stone-700'"
                   :aria-pressed="form.role === r.value"
                   @click="form.role = form.role === r.value ? '' : r.value"
                 >
@@ -235,7 +235,7 @@ async function google() {
 
         <p class="mt-6 text-center text-sm text-stone-600 dark:text-stone-300">
           Already have an account?
-          <NuxtLink :to="{ path: '/login', query: route.query }" class="font-semibold text-orange-600 hover:underline">Log in</NuxtLink>
+          <NuxtLink :to="{ path: '/login', query: route.query }" class="font-semibold text-primary hover:underline">Log in</NuxtLink>
         </p>
         <p class="mt-3 text-center text-xs text-stone-500">
           By signing up you agree to our <NuxtLink to="/terms" class="underline">terms</NuxtLink> and

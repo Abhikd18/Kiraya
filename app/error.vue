@@ -9,7 +9,7 @@ const notFound = computed(() => props.error.statusCode === 404)
   <UApp>
     <div class="grid min-h-dvh place-items-center bg-stone-50 px-4 text-center dark:bg-stone-950">
       <div>
-        <span class="mx-auto mb-4 grid size-14 place-items-center rounded-2xl bg-orange-600 text-white">
+        <span class="mx-auto mb-4 grid size-14 place-items-center rounded-2xl bg-primary-700 text-white">
           <UIcon name="i-lucide-key-round" class="size-7" />
         </span>
         <h1 class="text-3xl font-bold">{{ notFound ? 'Page not found' : 'Something went wrong' }}</h1>

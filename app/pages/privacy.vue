@@ -38,7 +38,7 @@ useSeoMeta({ title: 'Privacy policy | Kiraya' })
     <h2>Contact</h2>
     <p>
       For any privacy question, or to ask for a copy or deletion of your data, email
-      <a href="mailto:abhi.kd18@gmail.com" class="font-medium text-orange-600 underline">abhi.kd18@gmail.com</a>.
+      <a href="mailto:abhi.kd18@gmail.com" class="font-medium text-primary underline">abhi.kd18@gmail.com</a>.
     </p>
   </LegalPage>
 </template>

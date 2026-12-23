@@ -116,7 +116,7 @@ const stats = computed(() => ({
       </div>
 
       <div v-else-if="!listings.length" class="rounded-2xl border border-dashed border-stone-300 p-12 text-center dark:border-stone-700">
-        <UIcon name="i-lucide-house-plus" class="mx-auto mb-3 size-10 text-orange-600" />
+        <UIcon name="i-lucide-house-plus" class="mx-auto mb-3 size-10 text-primary" />
         <p class="font-semibold">You haven't posted any property yet</p>
         <p class="mb-4 text-sm text-stone-500">It's free and takes about 5 minutes.</p>
         <UButton to="/post">Post your first property</UButton>
@@ -134,7 +134,7 @@ const stats = computed(() => ({
               <UBadge v-if="l.verified" color="success" variant="outline" icon="i-lucide-badge-check" label="Verified" />
               <span class="text-xs text-stone-500">{{ l.views }} views · posted {{ timeAgo(l.createdAt).toLowerCase() }}</span>
             </div>
-            <NuxtLink :to="`/property/${l.id}`" class="mt-1 block truncate font-semibold hover:text-orange-600">{{ l.title }}</NuxtLink>
+            <NuxtLink :to="`/property/${l.id}`" class="mt-1 block truncate font-semibold hover:text-primary">{{ l.title }}</NuxtLink>
             <p class="text-sm text-stone-500">{{ l.locality }}, {{ l.city }} · {{ formatRent(l.rent) }}/month</p>
             <p v-if="expiringSoon(l)" class="mt-1 flex items-center gap-1 text-sm font-medium text-amber-700 dark:text-amber-400">
               <UIcon name="i-lucide-clock" class="size-4 shrink-0" />

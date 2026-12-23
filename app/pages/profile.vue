@@ -101,7 +101,7 @@ async function logout() {
 
     <template v-else>
       <div class="mb-6 flex items-center gap-4">
-        <span class="grid size-14 shrink-0 place-items-center rounded-2xl bg-orange-100 text-xl font-bold text-orange-700 dark:bg-orange-950 dark:text-orange-300">
+        <span class="grid size-14 shrink-0 place-items-center rounded-2xl bg-primary-100 text-xl font-bold text-primary-700 dark:bg-primary-950 dark:text-primary-300">
           {{ (form.name || user.name || '?').charAt(0).toUpperCase() }}
         </span>
         <div class="min-w-0">
@@ -138,7 +138,7 @@ async function logout() {
               :key="r.value"
               type="button"
               class="flex flex-col items-center gap-1 rounded-xl border-2 p-3 text-center text-sm font-medium transition"
-              :class="form.role === r.value ? 'border-orange-500 bg-orange-50 text-orange-800 dark:bg-orange-950/40 dark:text-orange-200' : 'border-stone-200 hover:border-stone-300 dark:border-stone-700'"
+              :class="form.role === r.value ? 'border-primary-500 bg-primary-50 text-primary-800 dark:bg-primary-950/40 dark:text-primary-200' : 'border-stone-200 hover:border-stone-300 dark:border-stone-700'"
               :aria-pressed="form.role === r.value"
               @click="form.role = form.role === r.value ? '' : r.value"
             >
@@ -169,7 +169,7 @@ async function logout() {
         @submit.prevent="savePassword"
       >
         <div>
-          <h2 class="flex items-center gap-2 text-lg font-semibold"><UIcon name="i-lucide-lock" class="size-5 text-orange-600" /> Password</h2>
+          <h2 class="flex items-center gap-2 text-lg font-semibold"><UIcon name="i-lucide-lock" class="size-5 text-primary" /> Password</h2>
           <p class="text-sm text-stone-500">
             Set a password to log in with your email and password, or change the one you have.
             Forgot it? Log in with Google or an email link and set a new one here.

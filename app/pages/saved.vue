@@ -40,7 +40,7 @@ watch(savedIds, ids => {
           <template v-if="onAccount">Your shortlist, saved to your account. It shows on every device you log in on.</template>
           <template v-else-if="isDemo">Your shortlist, saved on this device.</template>
           <template v-else>
-            Saved on this device only. <NuxtLink :to="{ path: '/login', query: { next: '/saved' } }" class="font-medium text-orange-600 underline">Log in</NuxtLink> to keep them on all your devices.
+            Saved on this device only. <NuxtLink :to="{ path: '/login', query: { next: '/saved' } }" class="font-medium text-primary underline">Log in</NuxtLink> to keep them on all your devices.
           </template>
         </p>
       </div>

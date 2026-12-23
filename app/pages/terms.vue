@@ -36,7 +36,7 @@ useSeoMeta({ title: 'Terms of use | Kiraya' })
     <h2>Contact</h2>
     <p>
       Questions, complaints or a listing to report: email us at
-      <a href="mailto:abhi.kd18@gmail.com" class="font-medium text-orange-600 underline">abhi.kd18@gmail.com</a>.
+      <a href="mailto:abhi.kd18@gmail.com" class="font-medium text-primary underline">abhi.kd18@gmail.com</a>.
       You can also use "Report this listing" on any property page.
     </p>
   </LegalPage>

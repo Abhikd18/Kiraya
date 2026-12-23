@@ -435,12 +435,12 @@ begin
       'headers', jsonb_build_object('List-Unsubscribe', '<' || site || '/alerts?unsubscribe=' || m.token || '>'),
       'html',
         '<div style="font-family:Arial,sans-serif;max-width:520px;margin:0 auto;padding:24px;color:#1c1917">'
-        || '<p style="margin:0;color:#ea580c;font-weight:bold">New home on Kiraya</p>'
+        || '<p style="margin:0;color:#0f766e;font-weight:bold">New home on Kiraya</p>'
         || case when photo like 'https://%' then '<img src="' || public.html_escape(photo) || '" alt="" style="width:100%;max-height:280px;object-fit:cover;border-radius:12px;margin-top:12px">' else '' end
         || '<h2 style="margin:12px 0 4px">' || public.html_escape(new.title) || '</h2>'
         || '<p style="margin:0 0 16px;color:#57534e">' || public.html_escape(new.locality || ', ' || new.city)
         || ' · <strong>' || rent_text || '</strong>/month</p>'
-        || '<p><a href="' || site || '/property/' || new.id || '" style="display:inline-block;background:#ea580c;color:#ffffff;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:bold">See the home</a></p>'
+        || '<p><a href="' || site || '/property/' || new.id || '" style="display:inline-block;background:#0f766e;color:#ffffff;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:bold">See the home</a></p>'
         || '<p style="color:#78716c;font-size:13px;margin-top:24px">You get this because you asked Kiraya to alert you about new homes. '
         || '<a href="' || site || '/alerts?unsubscribe=' || m.token || '" style="color:#78716c">Stop this alert</a> · '
         || '<a href="' || site || '/alerts" style="color:#78716c">Manage alerts</a></p>'

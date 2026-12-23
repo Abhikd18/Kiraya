@@ -22,7 +22,7 @@ const links = computed(() => [
           :key="l.to"
           :to="l.to"
           class="whitespace-nowrap rounded-lg px-2.5 py-2 text-sm font-medium transition hover:bg-stone-100 lg:px-3 dark:hover:bg-stone-800"
-          :class="route.path.startsWith(l.to) ? 'text-orange-600' : 'text-stone-600 dark:text-stone-300'"
+          :class="route.path.startsWith(l.to) ? 'text-primary' : 'text-stone-600 dark:text-stone-300'"
         >
           {{ l.label }}
         </NuxtLink>

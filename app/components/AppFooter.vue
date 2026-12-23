@@ -16,22 +16,22 @@ const cities = CITIES
         <h3 class="mb-3 text-sm font-semibold">Rent in</h3>
         <ul class="space-y-2 text-sm text-stone-500">
           <li v-for="c in cities" :key="c">
-            <NuxtLink :to="{ path: '/rent', query: { city: c } }" class="hover:text-orange-600">Flats & PGs in {{ c }}</NuxtLink>
+            <NuxtLink :to="{ path: '/rent', query: { city: c } }" class="hover:text-primary">Flats & PGs in {{ c }}</NuxtLink>
           </li>
         </ul>
       </div>
       <div>
         <h3 class="mb-3 text-sm font-semibold">For owners</h3>
         <ul class="space-y-2 text-sm text-stone-500">
-          <li><NuxtLink to="/post" class="hover:text-orange-600">Post your property free</NuxtLink></li>
-          <li><NuxtLink to="/dashboard" class="hover:text-orange-600">Manage listings</NuxtLink></li>
+          <li><NuxtLink to="/post" class="hover:text-primary">Post your property free</NuxtLink></li>
+          <li><NuxtLink to="/dashboard" class="hover:text-primary">Manage listings</NuxtLink></li>
         </ul>
       </div>
       <div>
         <h3 class="mb-3 text-sm font-semibold">Kiraya</h3>
         <ul class="space-y-2 text-sm text-stone-500">
-          <li><NuxtLink to="/terms" class="hover:text-orange-600">Terms of use</NuxtLink></li>
-          <li><NuxtLink to="/privacy" class="hover:text-orange-600">Privacy policy</NuxtLink></li>
+          <li><NuxtLink to="/terms" class="hover:text-primary">Terms of use</NuxtLink></li>
+          <li><NuxtLink to="/privacy" class="hover:text-primary">Privacy policy</NuxtLink></li>
         </ul>
       </div>
     </div>
