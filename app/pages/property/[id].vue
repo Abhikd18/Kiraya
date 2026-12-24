@@ -99,11 +99,14 @@ async function showPhone() {
   }
 }
 
+// "owner" or "broker", for buttons and notes on this listing
+const poster = computed(() => listing.value?.postedBy === 'broker' ? 'broker' : 'owner')
+
 const whatsappLink = computed(() => {
   if (!phone.value || !listing.value) return ''
   const digits = phone.value.replace(/\D/g, '')
   const intl = digits.length === 10 ? '91' + digits : digits
-  const msg = `Hi, I saw your property "${listing.value.title}" on Kiraya. Is it still available?`
+  const msg = `Hi, I saw your listing "${listing.value.title}" on Kiraya. Is it still available?`
   return `https://wa.me/${intl}?text=${encodeURIComponent(msg)}`
 })
 
@@ -186,7 +189,7 @@ async function share() {
         <!-- Title -->
         <div>
           <div class="mb-2 flex flex-wrap gap-2">
-            <UBadge v-if="listing.verified" color="success" icon="i-lucide-badge-check" label="Verified owner" />
+            <UBadge v-if="listing.verified" color="success" icon="i-lucide-badge-check" :label="`Verified ${poster}`" />
             <UBadge :color="listing.postedBy === 'broker' ? 'warning' : 'neutral'" variant="soft" :label="listing.postedBy === 'broker' ? 'Posted by broker' : 'Posted by owner · No brokerage'" />
             <UBadge color="neutral" variant="outline" :label="`Posted ${timeAgo(listing.createdAt).toLowerCase()}`" />
           </div>
@@ -262,7 +265,7 @@ async function share() {
               <ListingMap :listings="[listing]" :zoom="15" />
             </ClientOnly>
           </div>
-          <p class="mt-2 text-xs text-stone-500">Exact house number is shared by the owner when you call.</p>
+          <p class="mt-2 text-xs text-stone-500">Exact house number is shared by the {{ poster }} when you call.</p>
         </div>
       </div>
 
@@ -288,10 +291,10 @@ async function share() {
           <div class="mt-4 space-y-2">
             <template v-if="phone">
               <UButton :to="`tel:${phone}`" block size="lg" icon="i-lucide-phone">Call {{ phone }}</UButton>
-              <UButton :to="whatsappLink" target="_blank" block size="lg" color="success" variant="soft" icon="i-lucide-message-circle">WhatsApp owner</UButton>
+              <UButton :to="whatsappLink" target="_blank" block size="lg" color="success" variant="soft" icon="i-lucide-message-circle">WhatsApp {{ poster }}</UButton>
             </template>
             <UButton v-else block size="lg" icon="i-lucide-phone" :loading="phoneLoading" @click="showPhone">
-              {{ user ? 'Show phone number' : 'Log in to contact owner' }}
+              {{ user ? 'Show phone number' : `Log in to contact ${poster}` }}
             </UButton>
             <div class="grid grid-cols-2 gap-2">
               <UButton block color="neutral" variant="outline" :icon="'i-lucide-heart'" @click="toggleSave(listing.id)">
@@ -304,7 +307,7 @@ async function share() {
 
         <div class="rounded-2xl bg-amber-50 p-4 text-sm text-amber-900 dark:bg-amber-950/50 dark:text-amber-200">
           <p class="flex items-center gap-2 font-semibold"><UIcon name="i-lucide-shield-alert" class="size-4" /> Stay safe</p>
-          <p class="mt-1">Never pay token money or deposit before you visit the property and meet the owner.</p>
+          <p class="mt-1">Never pay {{ poster === 'broker' ? 'token money, deposit or brokerage' : 'token money or deposit' }} before you visit the property and meet the owner.</p>
         </div>
 
         <div class="text-center">
